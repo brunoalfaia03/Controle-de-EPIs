@@ -12,7 +12,7 @@
   --navy:#1c3354; --navy-2:#2a4670; --teal:#1e9e8a; --amber:#e8a43c;
   --bg:#eef2f6; --surface:#ffffff; --sunk:#e3e9f0; --line:#cfd8e2; --ink:#16233a; --muted:#56647a;
   --accent:#167a6b; --accent-ink:#ffffff; --accent-soft:#d4eee9;
-  --sol:#2459a8; --sol-soft:#dfe8f6; --est:#2e7d3a; --est-soft:#dcefdf; --com:#c25a12; --com-soft:#fbe7d6;
+  --sol:#2459a8; --sol-soft:#dfe8f6; --est:#2e7d3a; --est-soft:#dcefdf; --com:#c25a12; --com-soft:#fbe7d6; --sesmt:#7a2f80; --sesmt-soft:#f1e3f2;
   --ok:#2e7d3a; --warn:#a86a00; --warn-soft:#fbefd2; --bad:#b3261e; --bad-soft:#f8dcd9;
   --f-head:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -22,13 +22,13 @@
   --navy:#0f1d33; --navy-2:#1c3354; --teal:#5cc0b0; --amber:#f0b456;
   --bg:#0e1522; --surface:#16202f; --sunk:#1e2a3c; --line:#2e3d53; --ink:#e5ebf3; --muted:#9aa8bb;
   --accent:#5cc0b0; --accent-ink:#0b1a17; --accent-soft:#183a38;
-  --sol:#7ea6ea; --sol-soft:#1e2b40; --est:#6cc47a; --est-soft:#1c3221; --com:#f09a5a; --com-soft:#3a2615;
+  --sol:#7ea6ea; --sol-soft:#1e2b40; --est:#6cc47a; --est-soft:#1c3221; --com:#f09a5a; --com-soft:#3a2615; --sesmt:#d39ad8; --sesmt-soft:#35203a;
   --ok:#6cc47a; --warn:#e6b04a; --warn-soft:#3a2f14; --bad:#f08a80; --bad-soft:#41201d; color-scheme:dark}}
 :root[data-theme="dark"]{
   --navy:#0f1d33; --navy-2:#1c3354; --teal:#5cc0b0; --amber:#f0b456;
   --bg:#0e1522; --surface:#16202f; --sunk:#1e2a3c; --line:#2e3d53; --ink:#e5ebf3; --muted:#9aa8bb;
   --accent:#5cc0b0; --accent-ink:#0b1a17; --accent-soft:#183a38;
-  --sol:#7ea6ea; --sol-soft:#1e2b40; --est:#6cc47a; --est-soft:#1c3221; --com:#f09a5a; --com-soft:#3a2615;
+  --sol:#7ea6ea; --sol-soft:#1e2b40; --est:#6cc47a; --est-soft:#1c3221; --com:#f09a5a; --com-soft:#3a2615; --sesmt:#d39ad8; --sesmt-soft:#35203a;
   --ok:#6cc47a; --warn:#e6b04a; --warn-soft:#3a2f14; --bad:#f08a80; --bad-soft:#41201d; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
@@ -86,9 +86,9 @@ main{padding-block:20px 40px;display:grid;gap:20px}
 .kpi small{color:var(--muted)}
 
 .role{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px}
-.role.sol{background:var(--sol-soft);color:var(--sol)} .role.est{background:var(--est-soft);color:var(--est)} .role.com{background:var(--com-soft);color:var(--com)} .role.adm{background:var(--sunk);color:var(--muted)}
+.role.sol{background:var(--sol-soft);color:var(--sol)} .role.est{background:var(--est-soft);color:var(--est)} .role.com{background:var(--com-soft);color:var(--com)} .role.sesmt{background:var(--sesmt-soft);color:var(--sesmt)} .role.adm{background:var(--sunk);color:var(--muted)}
 .queue{border-left:4px solid var(--line)}
-.queue.sol{border-left-color:var(--sol)} .queue.est{border-left-color:var(--est)} .queue.com{border-left-color:var(--com)}
+.queue.sol{border-left-color:var(--sol)} .queue.est{border-left-color:var(--est)} .queue.com{border-left-color:var(--com)} .queue.sesmt{border-left-color:var(--sesmt)}
 .queue.mine{box-shadow:0 0 0 2px var(--accent-soft)}
 
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
@@ -175,7 +175,7 @@ label.f > span{font-weight:500}
 .dash2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 @media (max-width:860px){.dash2{grid-template-columns:1fr}}
 .catbox{display:grid;gap:12px;border-top-width:4px}
-.catbox.epi{border-top-color:var(--accent)} .catbox.farda{border-top-color:var(--com)}
+.catbox.epi{border-top-color:var(--accent)} .catbox.farda{border-top-color:var(--com)} .catbox.exped{border-top-color:var(--sesmt)}
 .cath{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cath h3{font-size:1.35rem}
 .catk{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
@@ -258,20 +258,22 @@ const TIPOS = {
   "Entrada de compra":{conds:["Novo"],sign:1,help:"Chegou material de um pedido. Escolha o pedido para ligar o recebimento."},
   "Higienização concluída":{conds:["Em higienização"],sign:0,help:"Peças lavadas: saem de Em higienização e viram Seminovo."},
   "Retorno avulso p/ higienização":{conds:["Em higienização"],sign:1,help:"Peça devolvida fora de um desligamento (ex.: troca)."},
+  "Saída com nota fiscal":{conds:["Novo","Seminovo"],sign:-1,help:"Material que sai com NF: devolução ao fornecedor, remessa para conserto ou transferência."},
   "Saída avulsa (troca/perda)":{conds:["Novo","Seminovo"],sign:-1,help:"Entrega fora da admissão: troca por desgaste, tamanho errado, perda."},
   "Descarte":{conds:CONDS,sign:-1,help:"Peça sem condição de uso."},
   "Ajuste de inventário (+)":{conds:CONDS,sign:1,help:"Contagem física deu mais que o sistema."},
   "Ajuste de inventário (-)":{conds:CONDS,sign:-1,help:"Contagem física deu menos que o sistema."}
 };
 const ROLES = {
-  sol:{nome:"Solicitante",desc:"Abre admissões e informa desligamentos (RH/DP)."},
-  est:{nome:"Estoquista",desc:"Dá entrada, separa e entrega kits, recebe devoluções e higieniza."},
-  com:{nome:"Comprador",desc:"Compra quando o saldo chega no ponto de reposição."},
-  adm:{nome:"Gestor",desc:"Acompanha tudo e mantém os cadastros."}
+  sol:{nome:"Admissão",desc:"Faz as solicitações: kits de admissão, EPIs avulsos e material de expediente."},
+  sesmt:{nome:"SESMT",desc:"Libera o que sai do estoque e acompanha entradas e saídas de EPI e expediente."},
+  com:{nome:"Compras",desc:"Lança pedidos e as notas fiscais de entrada e de saída."},
+  est:{nome:"Estoquista",desc:"Separa e entrega o que foi liberado, recebe devoluções e higieniza."},
+  adm:{nome:"Gestor geral",desc:"Acesso a todo o sistema, cadastros e acessos da equipe."}
 };
 const VIEWS = [
   ["painel","Painel","M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"],
-  ["solicitacoes","Admissões","M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"],
+  ["solicitacoes","Solicitações","M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"],
   ["estoque","Estoque","M20 6h-4V4l-2-2h-4L8 4v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm10 15H4V8h16v11z"],
   ["movimentar","Movimentar","M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"],
   ["compras","Compras","M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1z"],
@@ -279,10 +281,12 @@ const VIEWS = [
   ["historico","Histórico",""],
   ["cadastros","Cadastros",""]
 ];
-const VIEWS_COL = [["lancar","Lançar","M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"],VIEWS[1],VIEWS[3],VIEWS[4]];
+const V_LANCAR = ["lancar","Lançar","M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"];
+const VIEWS_ROLE = {sol:["solicitacoes"], sesmt:["solicitacoes","estoque","es","movimentar","historico"], com:["compras","estoque","es"], est:["solicitacoes","movimentar","compras"]};
 const BOTTOM = ["painel","solicitacoes","estoque","es","compras"];
 const isGestor = () => !!(S.me.owner||S.me.canEdit);
-const viewsFor = () => isGestor()?VIEWS:VIEWS_COL;
+const viewsFor = () => (isGestor()&&(!S.papel||S.papel==="adm"))?VIEWS:[V_LANCAR,...(VIEWS_ROLE[S.papel]||VIEWS_ROLE.sol).map(k=>VIEWS.find(v=>v[0]===k))];
+const podeLiberar = () => ["sesmt","adm"].includes(roleKey());
 
 // ---------- estado ----------
 const S = {cat:null, sols:[], movs:[], compras:[], params:{}, equipe:{}, me:{id:null,name:"",avatar:"",owner:false,canEdit:false}, papel:null,
@@ -314,13 +318,16 @@ function movDelta(m){
 }
 function solStatus(s){
   if(s.cancelada) return "Cancelada";
+  if(s.liberacao && s.liberacao.negada) return "Não liberada";
+  if(s.precisaLiberar && !s.liberacao) return "Aguardando liberação";
+  if(s.tipo==="material") return s.entrega ? "Entregue" : "Aguardando entrega";
   if(s.devolucao) return "Devolvido";
   if(s.desligamento) return s.entrega ? "Aguardando devolução" : "Encerrada sem entrega";
   if(s.entrega) return "Em uso";
   if(s.tomador || !(s.kit||[]).length) return "Fornecido pelo tomador";
   return "Aguardando entrega";
 }
-const STATUS_PILL = {"Aguardando entrega":"warn","Em uso":"ok","Aguardando devolução":"info","Devolvido":"mute","Cancelada":"mute","Fornecido pelo tomador":"mute","Encerrada sem entrega":"mute"};
+const STATUS_PILL = {"Aguardando liberação":"warn","Não liberada":"bad","Entregue":"ok","Aguardando entrega":"warn","Em uso":"ok","Aguardando devolução":"info","Devolvido":"mute","Cancelada":"mute","Fornecido pelo tomador":"mute","Encerrada sem entrega":"mute"};
 function recebidoCompra(c){ return S.movs.filter(m=>m.tipo==="Entrada de compra" && m.pedido && m.pedido===c.pedido && m.item===c.item && String(m.tam)===String(c.tam)).reduce((a,m)=>a+(Number(m.qtd)||0),0); }
 function compraStatus(c){ const r=recebidoCompra(c); const q=Number(c.qtd)||0; if(c.cancelada) return ["Cancelado","mute"]; if(r>=q) return ["Recebido","ok"]; if(c.previsao && c.previsao<today()) return [r>0?"Parcial atrasado":"Atrasado","bad"]; return [r>0?"Parcial":"Aguardando","warn"]; }
 function computeStock(){
@@ -333,7 +340,7 @@ function computeStock(){
     (s.kit||[]).forEach(l=>{ const r=get(l.item,l.tam), q=Number(l.qtd)||0;
       if(s.entrega){ r[l.cond==="Seminovo"?"s":"n"]-=q; r.usado=true; }
       if(s.devolucao){ r.h+=Number(l.qtdDev)||0; }
-      if(st==="Aguardando entrega"){ r.res+=q; r.usado=true; }
+      if(st==="Aguardando entrega"||st==="Aguardando liberação"){ r.res+=q; r.usado=true; }
     });
   });
   S.compras.forEach(c=>{ if(c.cancelada) return; const r=get(c.item,c.tam); r.aberto+=Math.max(0,(Number(c.qtd)||0)-recebidoCompra(c)); if(r.aberto) r.usado=true; });
@@ -362,16 +369,17 @@ let stockCache=null;
 function rerender(){ stockCache=computeStock(); renderNav(); renderView(); renderWho(); }
 function renderNav(){
   const st=stockCache||[]; const pend={
-    solicitacoes:S.sols.filter(s=>solStatus(s)==="Aguardando entrega"||solStatus(s)==="Aguardando devolução").length,
-    compras:st.filter(r=>r.sit==="Comprar"||r.sit==="Falta p/ kits").length, painel:S.cat?alertasSaldo().length:0, lancar:S.cat&&["com","est"].includes(S.papel)?alertasSaldo().length:0};
+    solicitacoes:S.sols.filter(s=>roleKey()==="sesmt"?solStatus(s)==="Aguardando liberação":roleKey()==="sol"?false:["Aguardando liberação","Aguardando entrega","Aguardando devolução"].includes(solStatus(s))).length,
+    compras:st.filter(r=>r.sit==="Comprar"||r.sit==="Falta p/ kits").length, painel:S.cat?alertasSaldo().length:0, lancar:S.papel==="sesmt"?S.sols.filter(s=>solStatus(s)==="Aguardando liberação").length:S.cat&&["com","est"].includes(S.papel)?alertasSaldo().length:0};
   const link=(v,label)=>`<a href="#${v}" class="${S.view===v?"on":""}">${esc(label)}${pend[v]?`<span class="badge">${pend[v]}</span>`:""}</a>`;
   const V=viewsFor();
   $("#tabs").innerHTML=V.map(([v,l])=>link(v,l)).join("");
-  $("#bottom").style.gridTemplateColumns=`repeat(${isGestor()?5:4},1fr)`;
-  $("#bottom").innerHTML=V.filter(v=>!isGestor()||BOTTOM.includes(v[0])).map(([v,l,p])=>`<a href="#${v}" class="${S.view===v?"on":""}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>${esc(l)}${pend[v]?`<span class="badge">${pend[v]}</span>`:""}</a>`).join("");
+  const VB=V===VIEWS?V.filter(v=>BOTTOM.includes(v[0])):V.filter(v=>v[2]).slice(0,5);
+  $("#bottom").style.gridTemplateColumns=`repeat(${VB.length},1fr)`;
+  $("#bottom").innerHTML=VB.map(([v,l,p])=>`<a href="#${v}" class="${S.view===v?"on":""}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>${esc(l)}${pend[v]?`<span class="badge">${pend[v]}</span>`:""}</a>`).join("");
 }
 function renderWho(){
-  const k=roleKey(); const el=$("#whoRole"); el.className="role "+k; el.textContent=S.papel?ROLES[k].nome:(isGestor()?"Gestor":"Escolher papel");
+  const k=roleKey(); const el=$("#whoRole"); el.className="role "+k; el.textContent=S.papel?ROLES[k].nome:(isGestor()?"Gestor geral":"Escolher papel");
   const img=$("#whoImg"); if(S.me.avatar){ img.src=S.me.avatar; img.hidden=false; } else img.hidden=true;
 }
 function renderView(){
@@ -380,8 +388,8 @@ function renderView(){
   if(!S.db){ m.innerHTML=S.dbFailed?`<div class="card"><h3>Não foi possível abrir o banco de dados</h3><p class="muted">Confira a internet e recarregue a página. Se o problema continuar, avise o gestor.</p></div>`:`<div class="card"><p class="muted">Conectando ao banco de dados compartilhado…</p></div>`; return; }
   if(!S.cat){ m.innerHTML=`<div class="card"><h3>${allLoaded?"Cadastros ainda não carregados":"Carregando cadastros…"}</h3><p class="muted">${allLoaded?"A lista de itens, empresas e kits ainda não foi gravada neste app. Avise o gestor.":"Buscando itens, empresas e kits."}</p></div>`; return; }
   const fn={lancar:vLancar,es:vES,painel:vPainel,solicitacoes:vSols,estoque:vEstoque,movimentar:vMov,compras:vCompras,historico:vHist,cadastros:vCad}[S.view]||vPainel;
-  const showAl=S.view==="compras"||(S.view==="lancar"&&["com","est"].includes(S.papel));
-  const html=fn(); const alh=showAl?alertaCard():""; m.innerHTML=(S.readonly?`<div class="banner">Você está só com acesso de leitura. Para lançar, peça ao gestor acesso de Colaborador neste app.</div>`:"")+(S.stale?`<div class="banner">Sem resposta do servidor há alguns segundos. Os números podem estar desatualizados.</div>`:"")+alh+html;
+  const showAl=S.view==="compras"||(S.view==="lancar"&&["com","est","sesmt"].includes(S.papel));
+  const html=fn(); const alh=showAl?alertaCard(S.papel==="sesmt"):""; m.innerHTML=(S.readonly?`<div class="banner">Você está só com acesso de leitura. Para lançar, peça ao gestor acesso de Colaborador neste app.</div>`:"")+(S.stale?`<div class="banner">Sem resposta do servidor há alguns segundos. Os números podem estar desatualizados.</div>`:"")+alh+html;
   bindView();
 }
 
@@ -392,7 +400,7 @@ function eventosES(){
     const tipo=m.tipo==="Higienização concluída"?"Interno":t>0?"Entrada":"Saída";
     ev.push({data:m.data,tipo,mov:m.tipo,item:m.item,tam:m.tam,cond:m.tipo==="Higienização concluída"?"Em hig. → Seminovo":m.cond,ent:tipo==="Entrada"?q:0,sai:tipo==="Saída"?q:0,ref:[m.doc,m.pedido&&"pedido "+m.pedido,m.obs].filter(Boolean).join(" · "),por:m.porId,valor:q*(m.cond==="Novo"?custo(m.item):0)}); });
   S.sols.forEach(s=>{
-    if(s.entrega) (s.kit||[]).forEach(l=>ev.push({data:s.entrega.data,tipo:"Saída",mov:"Entrega de kit (admissão)",item:l.item,tam:l.tam,cond:l.cond||"Novo",ent:0,sai:Number(l.qtd)||0,ref:`${s.colaborador} · ${s.empresa} · ${s.num}`,por:s.entrega.porId,valor:(l.cond==="Seminovo"?0:custo(l.item))*(Number(l.qtd)||0)}));
+    if(s.entrega) (s.kit||[]).forEach(l=>ev.push({data:s.entrega.data,tipo:"Saída",mov:s.tipo==="material"?"Entrega de material (pedido)":"Entrega de kit (admissão)",item:l.item,tam:l.tam,cond:l.cond||"Novo",ent:0,sai:Number(l.qtd)||0,ref:`${s.colaborador} · ${s.empresa} · ${s.num}`,por:s.entrega.porId,valor:(l.cond==="Seminovo"?0:custo(l.item))*(Number(l.qtd)||0)}));
     if(s.devolucao) (s.kit||[]).forEach(l=>{ const q=Number(l.qtdDev)||0; if(q) ev.push({data:s.devolucao.data,tipo:"Entrada",mov:"Devolução (desligamento)",item:l.item,tam:l.tam,cond:"Em higienização",ent:q,sai:0,ref:`${s.colaborador} · ${s.empresa} · ${s.num}`,por:s.devolucao.porId,valor:0}); });
   });
   return ev;
@@ -406,7 +414,7 @@ function vES(){
   const por={}; ev.forEach(e=>{ const k=e.item; por[k]=por[k]||{ent:0,sai:0}; por[k].ent+=e.ent; por[k].sai+=e.sai; });
   const motivos={}; ev.filter(e=>e.tipo==="Saída").forEach(e=>{ motivos[e.mov]=(motivos[e.mov]||0)+e.sai; });
   const seg=(v,l)=>`<button class="${u.esTipo===v?"on":""}" data-act="esf" data-v="${v}">${l}</button>`;
-  return `<div class="pagehead"><div><h2>Entradas e saídas</h2><p><span class="role adm">Gestor</span> Tudo o que entrou e saiu do estoque no período, com quem lançou. Atualiza sozinho a cada lançamento da equipe.</p></div>${S.dl?`<button class="btn" data-act="csv-es">Baixar período (CSV)</button>`:""}</div>
+  return `<div class="pagehead"><div><h2>Entradas e saídas</h2><p><span class="role ${esc(roleKey())}">${esc(ROLES[roleKey()]?.nome||"")}</span> Tudo o que entrou e saiu do estoque no período, com quem lançou. Atualiza sozinho a cada lançamento da equipe.</p></div>${S.dl?`<button class="btn" data-act="csv-es">Baixar período (CSV)</button>`:""}</div>
   <div class="filters"><label class="f" style="width:150px"><span>De</span><input type="date" id="esDe" value="${esc(u.esDe)}"></label><label class="f" style="width:150px"><span>Até</span><input type="date" id="esAte" value="${esc(u.esAte)}"></label><div class="seg" style="align-self:end">${seg("todos","Tudo")}${seg("ent","Entradas")}${seg("sai","Saídas")}</div><input type="search" id="esBusca" placeholder="Item, colaborador, NF…" value="${esc(u.esBusca)}" style="align-self:end"></div>
   <div class="kpis">
     <div class="kpi"><span>Entraram</span><b style="color:var(--ok)">${fmtN(tE)}</b><small>peças · ${fmtR(vE)} em itens novos</small></div>
@@ -426,37 +434,38 @@ function vES(){
 function vLancar(){
   const k=S.papel&&S.papel!=="adm"?S.papel:null;
   const A={
-    sol:[["nova-sol","+ Nova admissão","Colaborador, empresa, função e tamanhos. O kit se monta sozinho."],["importar","Importar arquivo de admissões","Planilha com vários colaboradores de uma vez."],["go-sol","Informar desligamento","Procure o colaborador em Admissões e informe a data."]],
+    sol:[["nova-sol","+ Nova admissão","Colaborador, empresa, função e tamanhos. O kit se monta sozinho."],["nova-mat","+ Pedido de material","EPI avulso ou material de expediente para um setor ou colaborador."],["importar","Importar arquivo de admissões","Planilha com vários colaboradores de uma vez."],["go-sol","Informar desligamento","Procure o colaborador em Admissões e informe a data."]],
     est:[["go-ent","Entregar kit","Kits de admissão esperando separação."],["go-dev","Receber devolução","Kits de desligados para higienização."],["mov:Entrada de compra","Entrada de compra","Material que chegou do fornecedor."],["mov:Higienização concluída","Higienização concluída","Peças lavadas viram seminovo."],["mov:Estoque inicial","Estoque inicial","Contagem do que já existe."],["go-mov","Outros lançamentos","Troca, descarte, ajuste de inventário."]],
-    com:[["nova-compra","+ Novo pedido","Lance o pedido feito ao fornecedor."],["importar-nf","Importar nota fiscal","XML, PDF ou foto da NF: o app lê os itens."],["go-com","Itens para comprar","O que chegou no ponto de reposição."]]
+    com:[["importar-nf","NF de entrada (XML)","O app lê os itens do XML da nota e dá entrada no estoque."],["mov:Entrada de compra","NF de entrada (à mão)","Lance item por item o que chegou na nota."],["mov:Saída com nota fiscal","NF de saída","Devolução ao fornecedor, remessa para conserto ou transferência."],["nova-compra","+ Novo pedido","Lance o pedido feito ao fornecedor."],["go-com","Itens para comprar","O que chegou no ponto de reposição."],["go-es","Entradas e saídas","Tudo que entrou e saiu no período."]],
+    sesmt:[["go-lib","Liberar solicitações","Admissões e pedidos de material esperando sua liberação."],["go-ent","Entregar o que foi liberado","Registre a entrega e baixe o estoque."],["go-es","Entradas e saídas","EPI, fardamento e expediente: tudo que entrou e saiu."],["go-est","Estoque","Saldo de cada item e tamanho."],["go-mov","Outros lançamentos","Troca, descarte, ajuste de inventário."]]
   };
-  const card=([a,t,d])=>{ const [act,arg]=a.split(":"); const attr=act==="mov"?`data-act="mov" data-tipo="${esc(arg)}"`:act.startsWith("go-")?`data-act="go" data-v="${{"go-sol":"solicitacoes","go-ent":"solicitacoes","go-dev":"solicitacoes","go-mov":"movimentar","go-com":"compras"}[act]}" ${act==="go-ent"?'data-f="entrega"':act==="go-dev"?'data-f="devolucao"':""}`:`data-act="${act}"`;
+  const card=([a,t,d])=>{ const [act,arg]=a.split(":"); const attr=act==="mov"?`data-act="mov" data-tipo="${esc(arg)}"`:act.startsWith("go-")?`data-act="go" data-v="${{"go-sol":"solicitacoes","go-ent":"solicitacoes","go-dev":"solicitacoes","go-lib":"solicitacoes","go-mov":"movimentar","go-com":"compras","go-es":"es","go-est":"estoque"}[act]}" ${act==="go-ent"?'data-f="entrega"':act==="go-dev"?'data-f="devolucao"':act==="go-lib"?'data-f="liberar"':""}`:`data-act="${act}"`;
     return `<button class="card clickable" style="text-align:left;cursor:pointer;display:grid;gap:4px" ${attr}><h3>${esc(t)}</h3><span class="muted">${esc(d)}</span></button>`; };
-  const pend=k==="est"?S.sols.filter(s=>solStatus(s)==="Aguardando entrega"||solStatus(s)==="Aguardando devolução"):k==="sol"?S.sols.filter(s=>s.solicitanteId===S.me.id&&["Aguardando entrega","Em uso","Aguardando devolução"].includes(solStatus(s))).slice(0,8):[];
+  const pend=k==="est"?S.sols.filter(s=>solStatus(s)==="Aguardando entrega"||solStatus(s)==="Aguardando devolução"):k==="sesmt"?S.sols.filter(s=>solStatus(s)==="Aguardando liberação"):k==="sol"?S.sols.filter(s=>s.solicitanteId===S.me.id&&["Aguardando liberação","Não liberada","Aguardando entrega","Em uso","Aguardando devolução"].includes(solStatus(s))).slice(0,8):[];
   const minhas=[...S.movs.filter(m=>m.porId===S.me.id)].sort((a,b)=>(b.criadoEm||"").localeCompare(a.criadoEm||"")).slice(0,5);
   return `<div class="pagehead"><div><h2>Lançar</h2><p>${k?`Você está como <b class="role ${k}">${esc(ROLES[k].nome)}</b>. Escolha o que vai registrar.`:"Escolha seu papel no botão do canto superior para ver seus lançamentos."}</p></div></div>
   ${k?`<div class="grid2">${A[k].map(card).join("")}</div>`:`<button class="btn pri" data-act="papel">Escolher meu papel</button>`}
-  ${k==="est"||k==="sol"?`<div class="card"><h3>${k==="est"?"Esperando você":"Suas admissões em andamento"}</h3><div class="list">${pend.map(solRow).join("")||`<div class="empty">Nada pendente.</div>`}</div></div>`:""}
+  ${k==="est"||k==="sol"||k==="sesmt"?`<div class="card"><h3>${k==="est"?"Esperando você":k==="sesmt"?"Esperando sua liberação":"Suas solicitações em andamento"}</h3><div class="list">${pend.map(solRow).join("")||`<div class="empty">Nada pendente.</div>`}</div></div>`:""}
   ${k==="com"?(()=>{ const c=stockCache.filter(r=>r.sit==="Comprar"||r.sit==="Falta p/ kits"); return `<div class="card"><h3>Itens para comprar <span class="pill ${c.length?"bad":"ok"}">${c.length}</span></h3><div class="list">${c.slice(0,8).map(r=>`<div class="item clickable" data-act="nova-compra" data-sku="${esc(r.sku)}"><div class="t"><b>${esc(r.item)} · ${esc(r.tam)}</b></div><span class="pill bad">Comprar ${r.sug}</span></div>`).join("")||`<div class="empty">Nada para comprar agora.</div>`}</div></div>`; })():""}
   ${minhas.length?`<div class="card"><h3>Seus últimos lançamentos</h3><div class="list">${minhas.map(movRow).join("")}</div></div>`:""}`;
 }
 // ---------- DASHBOARD DO GESTOR ----------
 function dashGestor(st){
   const lim=limAlerta();
-  const byItem={}; (S.cat.itens||[]).forEach(i=>byItem[i.nome]={item:i.nome,cat:i.cat==="EPI"?"EPI":"Fardamento",n:0,s:0,h:0,res:0,v:0,tams:[]});
+  const byItem={}; (S.cat.itens||[]).forEach(i=>byItem[i.nome]={item:i.nome,cat:i.cat==="EPI"?"EPI":i.cat==="Expediente"?"Expediente":"Fardamento",n:0,s:0,h:0,res:0,v:0,tams:[]});
   st.forEach(r=>{ const o=byItem[r.item]; if(!o) return; o.n+=Math.max(0,r.n); o.s+=Math.max(0,r.s); o.h+=Math.max(0,r.h); o.res+=r.res; o.v+=Math.max(0,r.n)*r.custo; if(r.disp>0||r.res) o.tams.push(r); });
   const chip=r=>{ const low=r.ponto!=null?r.proj<=r.ponto:r.proj<=2; return `<span class="szchip ${r.proj<0?"bad":low?"warn":""}" title="${esc(r.item)} ${esc(r.tam)}: ${r.n} novo, ${r.s} seminovo${r.res?`, ${r.res} reservado`:""}"><b>${esc(r.tam==="Único"?"un.":r.tam)}</b>${r.disp}</span>`; };
   const bloco=(cat,cls)=>{
     const L=Object.values(byItem).filter(o=>o.cat===cat); const com=L.filter(o=>o.n+o.s+o.h>0).sort((a,b)=>(b.n+b.s)-(a.n+a.s)); const sem=L.filter(o=>o.n+o.s+o.h<=0);
     const tot=com.reduce((a,o)=>a+o.n+o.s,0), hig=com.reduce((a,o)=>a+o.h,0), val=com.reduce((a,o)=>a+o.v,0), baixo=com.filter(o=>o.n+o.s<lim).length;
     const mx=Math.max(1,...com.map(o=>o.n+o.s+o.h)); const w=x=>(x/mx*100).toFixed(2)+"%";
-    return `<section class="card catbox ${cls}"><header class="cath"><h3>${cat==="EPI"?"EPI":"Fardamento"}</h3><span class="muted">${com.length} de ${L.length} itens com saldo</span></header>
+    return `<section class="card catbox ${cls}"><header class="cath"><h3>${cat}</h3><span class="muted">${com.length} de ${L.length} itens com saldo</span></header>
     <div class="catk"><div><span>Disponível</span><b class="num">${fmtN(tot)}</b></div><div><span>Em higienização</span><b class="num">${fmtN(hig)}</b></div><div><span>Abaixo de ${lim}</span><b class="num" style="color:${baixo?"var(--bad)":"inherit"}">${baixo}</b></div>${val?`<div><span>Valor (novo)</span><b class="num" style="font-size:1.05rem">${fmtR(val)}</b></div>`:""}</div>
     <div class="rows">${com.map(o=>{ const d=o.n+o.s; return `<div class="prow ${d<lim?"low":""}"><div class="ptop"><span class="pn">${esc(o.item)}</span><span class="bt"><i class="n" style="width:${w(o.n)}"></i><i class="s" style="width:${w(o.s)}"></i><i class="h" style="width:${w(o.h)}"></i></span><b class="num pv">${fmtN(d)}</b></div>${o.tams.every(r=>r.tam==="Único")&&!o.h?"":`<div class="chips">${o.tams.every(r=>r.tam==="Único")?"":o.tams.map(chip).join("")}${o.h?`<span class="szchip hig"><b>hig.</b>${o.h}</span>`:""}</div>`}</div>`; }).join("")||`<div class="empty">Nenhum item com saldo.</div>`}</div>
     ${sem.length?`<p class="semsaldo"><b>Sem saldo (${sem.length}):</b> ${esc(sem.map(o=>o.item).join(" · "))}</p>`:""}</section>`;
   };
   return `<div class="dashlegend muted"><span><i class="sw n"></i> Novo</span><span><i class="sw s"></i> Seminovo</span><span><i class="sw h"></i> Em higienização</span><span><span class="szchip"><b>M</b>12</span> livre</span><span><span class="szchip warn"><b>G</b>2</span> baixo</span><span><span class="szchip bad"><b>40</b>0</span> falta p/ kits</span></div>
-  <div class="dash2">${bloco("EPI","epi")}${bloco("Fardamento","farda")}</div>`;
+  <div class="dash2">${bloco("EPI","epi")}${bloco("Fardamento","farda")}${(S.cat.itens||[]).some(i=>i.cat==="Expediente")?bloco("Expediente","exped"):""}</div>`;
 }
 // ---------- ALERTA DE SALDO BAIXO ----------
 const limAlerta = () => { const v=Number(S.alertCfg?.padrao); return v>0?v:20; };
@@ -493,8 +502,8 @@ function vPainel(){
   const emUso=S.sols.filter(s=>solStatus(s)==="Em uso").length;
   const k=roleKey()==="adm"?"adm":roleKey();
   const q = {
-    sol:`<div class="card queue sol ${k==="sol"?"mine":""}"><h3><span class="role sol">Solicitante</span> Admissões e desligamentos</h3>
-      <div class="row" style="margin-bottom:8px"><button class="btn pri" data-act="nova-sol">+ Nova admissão</button><button class="btn" data-act="importar">Importar arquivo</button><button class="btn" data-act="go" data-v="solicitacoes">Informar desligamento</button></div>
+    sol:`<div class="card queue sol ${k==="sol"?"mine":""}"><h3><span class="role sol">Admissão</span> Solicitações</h3>
+      <div class="row" style="margin-bottom:8px"><button class="btn pri" data-act="nova-sol">+ Nova admissão</button><button class="btn" data-act="nova-mat">+ Pedido de material</button><button class="btn" data-act="importar">Importar arquivo</button><button class="btn" data-act="go" data-v="solicitacoes">Informar desligamento</button></div>
       ${faltaKit.length?`<div class="note bad">${faltaKit.length} admissão(ões) sem estoque suficiente para o kit. O comprador já vê isso na fila dele.</div>`:""}
       <div class="list">${aguardEnt.slice(0,5).map(solRow).join("")||`<div class="empty">Nenhuma admissão esperando entrega.</div>`}</div></div>`,
     est:`<div class="card queue est ${k==="est"?"mine":""}"><h3><span class="role est">Estoquista</span> O que fazer agora</h3>
@@ -505,12 +514,16 @@ function vPainel(){
         ${pedAbertos.length?`<div class="item clickable" data-act="mov" data-tipo="Entrada de compra"><div class="t"><b>${pedAbertos.length} linha(s) de pedido a receber</b><small>Quando chegar, lance "Entrada de compra".</small></div><span class="pill mute">Dar entrada</span></div>`:""}
         ${!aguardEnt.length&&!aguardDev.length&&!higien.length&&!pedAbertos.length?`<div class="empty">Tudo em dia.</div>`:""}
       </div></div>`,
-    com:`<div class="card queue com ${k==="com"?"mine":""}"><h3><span class="role com">Comprador</span> Itens para comprar</h3>
+    com:`<div class="card queue com ${k==="com"?"mine":""}"><h3><span class="role com">Compras</span> Itens para comprar</h3>
       <div class="list">${comprar.slice(0,6).map(r=>`<div class="item clickable" data-act="nova-compra" data-sku="${esc(r.sku)}"><div class="t"><b>${esc(r.item)} · ${esc(r.tam)}</b><small>Disponível ${r.disp} · reservado ${r.res} · ponto ${r.ponto??"—"}</small></div><span class="pill bad">Comprar ${r.sug}</span></div>`).join("")||`<div class="empty">Nada para comprar agora.</div>`}</div>
       ${comprar.length>6?`<button class="btn sm" data-act="go" data-v="compras">Ver todos (${comprar.length})</button>`:""}
       ${pedAbertos.some(c=>compraStatus(c)[1]==="bad")?`<div class="note bad" style="margin-top:8px">Há pedido atrasado. Cobre o fornecedor na aba Compras.</div>`:""}</div>`
   };
-  const ordem = k==="est"?["est","sol","com"]:k==="com"?["com","est","sol"]:["sol","est","com"];
+  const aLib=S.sols.filter(s=>solStatus(s)==="Aguardando liberação");
+  q.sesmt=`<div class="card queue sesmt ${k==="sesmt"?"mine":""}"><h3><span class="role sesmt">SESMT</span> Esperando liberação</h3>
+      <div class="list">${aLib.slice(0,6).map(solRow).join("")||`<div class="empty">Nada esperando liberação.</div>`}</div>
+      ${aLib.length>6?`<button class="btn sm" data-act="go" data-v="solicitacoes" data-f="liberar">Ver todas (${aLib.length})</button>`:""}</div>`;
+  const ordem = k==="est"?["est","sesmt","sol","com"]:k==="com"?["com","est","sesmt","sol"]:k==="sesmt"?["sesmt","est","sol","com"]:["sesmt","sol","est","com"];
   const hoje=eventosES().filter(e=>e.data===today()); const hE=hoje.reduce((a,e)=>a+e.ent,0), hS=hoje.reduce((a,e)=>a+e.sai,0);
   return `<div class="pagehead"><div><h2>Painel do gestor</h2><p>Visão completa do estoque. A equipe só lança; tudo aparece aqui na hora. Hoje: <b style="color:var(--ok)">+${hE}</b> entrada(s) e <b style="color:var(--bad)">−${hS}</b> saída(s).</p></div><a class="btn" href="#es">Ver entradas e saídas</a></div>
   <div class="kpis">
@@ -531,21 +544,21 @@ function kitFalta(kit){
 }
 function solRow(s){
   const st=solStatus(s);
-  return `<div class="item clickable" data-act="sol" data-id="${esc(s._id)}"><div class="t"><b>${esc(s.colaborador)} <span class="muted mono">${esc(s.num)}</span></b><small>${esc(s.empresa)} · ${esc(s.funcao)} · ${fmtD(s.data)}</small></div><span class="pill ${STATUS_PILL[st]}">${esc(st)}</span></div>`;
+  return `<div class="item clickable" data-act="sol" data-id="${esc(s._id)}"><div class="t"><b>${esc(s.colaborador)} <span class="muted mono">${esc(s.num)}</span></b><small>${s.tipo==="material"?`Pedido de material${s.empresa?" · "+esc(s.empresa):""} · ${(s.kit||[]).length} item(ns)`:`${esc(s.empresa)} · ${esc(s.funcao)}`} · ${fmtD(s.data)}</small></div><span class="pill ${STATUS_PILL[st]}">${esc(st)}</span></div>`;
 }
 
 // ---------- SOLICITAÇÕES ----------
 function vSols(){
   const f=S.ui.solFiltro, b=S.ui.solBusca.toLowerCase();
-  const filt={abertas:s=>["Aguardando entrega","Aguardando devolução"].includes(solStatus(s)),entrega:s=>solStatus(s)==="Aguardando entrega",uso:s=>solStatus(s)==="Em uso",devolucao:s=>solStatus(s)==="Aguardando devolução",todas:()=>true}[f]||(()=>true);
+  const filt={abertas:s=>["Aguardando liberação","Aguardando entrega","Aguardando devolução"].includes(solStatus(s)),liberar:s=>solStatus(s)==="Aguardando liberação",material:s=>s.tipo==="material",entrega:s=>solStatus(s)==="Aguardando entrega",uso:s=>solStatus(s)==="Em uso",devolucao:s=>solStatus(s)==="Aguardando devolução",todas:()=>true}[f]||(()=>true);
   const lista=S.sols.filter(filt).filter(s=>!b||[s.colaborador,s.matricula,s.empresa,s.funcao,s.num].join(" ").toLowerCase().includes(b)).sort((a,c)=>(c.num||"").localeCompare(a.num||""));
   const btn=(v,l)=>`<button class="${f===v?"on":""}" data-act="solf" data-v="${v}">${l}</button>`;
-  return `<div class="pagehead"><div><h2>Admissões</h2><p>Uma ficha por admissão. O kit sai do estoque na entrega e volta para higienização no desligamento.</p></div><div class="row"><button class="btn" data-act="importar">Importar arquivo</button><button class="btn pri" data-act="nova-sol">+ Nova admissão</button></div></div>
-  <div class="filters"><div class="seg">${btn("abertas","Pendentes")}${btn("entrega","A entregar")}${btn("uso","Em uso")}${btn("devolucao","A devolver")}${btn("todas","Todas")}</div>
+  return `<div class="pagehead"><div><h2>Solicitações</h2><p>A Admissão pede (kit de admissão ou pedido de material), o SESMT libera e o estoque entrega. O kit volta para higienização no desligamento.</p></div>${["sol","adm"].includes(roleKey())?`<div class="row"><button class="btn" data-act="importar">Importar arquivo</button><button class="btn" data-act="nova-mat">+ Pedido de material</button><button class="btn pri" data-act="nova-sol">+ Nova admissão</button></div>`:""}</div>
+  <div class="filters"><div class="seg">${btn("abertas","Pendentes")}${btn("liberar","A liberar")}${btn("entrega","A entregar")}${btn("material","Pedidos de material")}${btn("uso","Em uso")}${btn("devolucao","A devolver")}${btn("todas","Todas")}</div>
   <input type="search" id="solBusca" placeholder="Buscar nome, matrícula, empresa…" value="${esc(S.ui.solBusca)}"></div>
-  <div class="card"><div class="list">${lista.map(solRow).join("")||`<div class="empty">${S.sols.length?"Nenhuma admissão neste filtro.":"Nenhuma admissão lançada ainda. Toque em “+ Nova admissão” para abrir a primeira."}</div>`}</div></div>`;
+  <div class="card"><div class="list">${lista.map(solRow).join("")||`<div class="empty">${S.sols.length?"Nenhuma solicitação neste filtro.":"Nenhuma solicitação lançada ainda."}</div>`}</div></div>`;
 }
-function proxNum(){ let mx=0; S.sols.forEach(s=>{ const n=parseInt(String(s.num||"").replace(/\D/g,""),10); if(n>mx) mx=n; }); return mx+1; }
+function proxNum(pre="SOL"){ let mx=0; S.sols.forEach(s=>{ if(!String(s.num||"").startsWith(pre)) return; const n=parseInt(String(s.num||"").replace(/\D/g,""),10); if(n>mx) mx=n; }); return mx+1; }
 
 // ---------- IMPORTAÇÃO DE ARQUIVO ----------
 const norm = s => String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -682,8 +695,8 @@ async function gravarImp(){
   const b=$("#impGo"); b.disabled=true; let n=proxNum(), ok=0;
   try{ for(const l of L){ b.textContent=`Gravando ${ok+1} de ${L.length}…`;
       for(let t=0;t<50;t++){ const id="SOL-"+String(n).padStart(4,"0"); const ref=S.db.collection("solicitacoes").doc(id); const ex=await ref.get(); if(ex.exists){ n++; continue; }
-        await ref.set({num:id,data:l.data,colaborador:l.colab,matricula:l.mat,empresa:l.emp,funcao:l.func,tamCalcado:l.tc,tamRoupa:l.tr,tomador:l.tomador&&!l.kit.length,kit:l.kit,obs:[l.obs,"Importado de arquivo"].filter(Boolean).join(" · "),solicitanteId:S.me.id,criadoEm:new Date().toISOString()}); n++; ok++; break; } }
-    S.imp=null; closeModal(); toast(`${ok} admissão(ões) importada(s). O estoquista já vê os kits para separar.`);
+        await ref.set({num:id,data:l.data,colaborador:l.colab,matricula:l.mat,empresa:l.emp,funcao:l.func,tamCalcado:l.tc,tamRoupa:l.tr,tomador:l.tomador&&!l.kit.length,kit:l.kit,obs:[l.obs,"Importado de arquivo"].filter(Boolean).join(" · "),precisaLiberar:!!l.kit.length,solicitanteId:S.me.id,criadoEm:new Date().toISOString()}); n++; ok++; break; } }
+    S.imp=null; closeModal(); toast(`${ok} admissão(ões) importada(s). Aguardando liberação do SESMT.`);
   }catch(err){ failWrite(err); if(ok) toast(`${ok} gravada(s) antes do erro. Confira a lista antes de importar de novo.`); b.disabled=false; b.textContent="Tentar de novo"; }
 }
 async function baixarModelo(){
@@ -717,7 +730,7 @@ const opts=(arr,sel,ph)=>(ph!=null?`<option value="">${esc(ph)}</option>`:"")+ar
 function novaSol(){
   const emps=(S.cat.empresas||[]).map(e=>e.nome);
   let kit=[], tomador=false;
-  modal(`<header><div><h3>Nova admissão</h3><p><span class="role sol">Solicitante</span> O kit é montado pelo manual da empresa e função.</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
+  modal(`<header><div><h3>Nova admissão</h3><p><span class="role sol">Admissão</span> O kit é montado pelo manual da empresa e função.</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
   <form id="fSol" class="form">
     <label class="f full"><span>Colaborador</span><input id="sColab" required autocomplete="off"></label>
     <label class="f"><span>Matrícula</span><input id="sMat" autocomplete="off"></label>
@@ -753,45 +766,89 @@ function novaSol(){
     $("#fSol").onsubmit=async e=>{ e.preventDefault();
       if(!tomador && kit.some(l=>!l.tam)){ toast("Informe o tamanho de todos os itens do kit."); return; }
       let funcao=fu.value==="__manual"?"Outra (kit manual)":fu.value;
-      const base={data:$("#sData").value,colaborador:$("#sColab").value.trim(),matricula:$("#sMat").value.trim(),empresa:emp.value,funcao,tamCalcado:tc.value,tamRoupa:tr.value,tomador,kit:tomador?[]:kit.map(l=>({item:l.item,tam:l.tam,qtd:Number(l.qtd)})),obs:$("#sObs").value.trim(),solicitanteId:S.me.id,criadoEm:new Date().toISOString()};
+      const base={data:$("#sData").value,colaborador:$("#sColab").value.trim(),matricula:$("#sMat").value.trim(),empresa:emp.value,funcao,tamCalcado:tc.value,tamRoupa:tr.value,tomador,kit:tomador?[]:kit.map(l=>({item:l.item,tam:l.tam,qtd:Number(l.qtd)})),obs:$("#sObs").value.trim(),precisaLiberar:!tomador,solicitanteId:S.me.id,criadoEm:new Date().toISOString()};
       $("#sSave").disabled=true;
-      try{ let n=proxNum(); for(let tries=0;tries<20;tries++){ const id="SOL-"+String(n).padStart(4,"0"); const ref=S.db.collection("solicitacoes").doc(id); const ex=await ref.get(); if(ex.exists){ n++; continue; } await ref.set({...base,num:id}); closeModal(); toast(id+" aberta. O estoquista já vê o kit para separar."); return; } }
+      try{ let n=proxNum(); for(let tries=0;tries<20;tries++){ const id="SOL-"+String(n).padStart(4,"0"); const ref=S.db.collection("solicitacoes").doc(id); const ex=await ref.get(); if(ex.exists){ n++; continue; } await ref.set({...base,num:id}); closeModal(); toast(id+(tomador?" registrada.":" aberta. Aguardando liberação do SESMT.")); return; } }
       catch(err){ failWrite(err); $("#sSave").disabled=false; }
     };
   });
+}
+function novaMat(){
+  const itens=(S.cat.itens||[]); const cats=["Expediente","EPI","Fardamento"];
+  const setores=[...new Set(S.sols.filter(s=>s.tipo==="material").map(s=>s.empresa).filter(Boolean))];
+  let lin=[];
+  modal(`<header><div><h3>Pedido de material</h3><p><span class="role sol">Admissão</span> EPI avulso ou material de expediente. Sai do estoque depois que o SESMT liberar.</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
+  <form id="fMat" class="form">
+    <label class="f full"><span>Para quem (colaborador ou setor)</span><input id="pPara" required autocomplete="off" placeholder="ex.: Maria Souza ou Recepção"></label>
+    <label class="f"><span>Setor / cliente</span><input id="pSet" list="pSetL" autocomplete="off"><datalist id="pSetL">${setores.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
+    <label class="f"><span>Data</span><input id="pData" type="date" value="${today()}" required></label>
+    <div class="full" id="pBox"></div>
+    <label class="f full"><span>Motivo / observações</span><input id="pObs"></label>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" id="pSave">Enviar para liberação</button></div>
+  </form>`, ()=>{
+    const draw=()=>{ const st=stockCache;
+      $("#pBox").innerHTML=`<div class="tablewrap"><table><thead><tr><th>Item</th><th>Tam.</th><th class="n">Qtd</th><th>Estoque</th><th></th></tr></thead><tbody>${lin.map((l,i)=>{ const r=st.find(x=>x.sku===sku(l.item,l.tam)); const ok=l.tam&&r&&r.proj>=l.qtd;
+        return `<tr><td class="wrapcell">${esc(l.item)}</td><td><select data-pt="${i}" style="width:84px">${opts(sizesOf(l.item),l.tam,sizesOf(l.item).length>1?"?":null)}</select></td><td class="n"><input data-pq="${i}" type="number" min="1" value="${l.qtd}" style="width:64px"></td><td>${!l.tam?`<span class="pill warn">Falta tamanho</span>`:ok?`<span class="pill ok">${r.proj} livre</span>`:`<span class="pill bad">Falta ${l.qtd-Math.max(0,r?r.proj:0)}</span>`}</td><td><button type="button" class="btn sm danger" data-pd="${i}" aria-label="Tirar">×</button></td></tr>`; }).join("")||`<tr><td colspan="5" class="muted">Adicione os itens abaixo.</td></tr>`}</tbody></table></div>
+      <div class="row" style="margin-top:8px"><select id="pAdd" style="flex:1"><option value="">+ Adicionar item</option>${cats.map(c=>{ const L=itens.filter(i=>(i.cat==="EPI"||i.cat==="Expediente"?i.cat:"Fardamento")===c); return L.length?`<optgroup label="${esc(c)}">${L.map(i=>`<option>${esc(i.nome)}</option>`).join("")}</optgroup>`:""; }).join("")}</select></div>
+      ${itens.some(i=>i.cat==="Expediente")?"":`<p class="muted" style="margin:6px 0 0">Ainda não há itens de expediente cadastrados. O gestor cadastra em Cadastros → Itens, categoria “Expediente”.</p>`}`;
+      $("#pBox").querySelectorAll("[data-pt]").forEach(x=>x.onchange=()=>{ lin[+x.dataset.pt].tam=x.value; draw(); });
+      $("#pBox").querySelectorAll("[data-pq]").forEach(x=>x.onchange=()=>{ lin[+x.dataset.pq].qtd=Math.max(1,+x.value||1); draw(); });
+      $("#pBox").querySelectorAll("[data-pd]").forEach(x=>x.onclick=()=>{ lin.splice(+x.dataset.pd,1); draw(); });
+      $("#pAdd").onchange=e=>{ const it=e.target.value; if(!it) return; const sz=sizesOf(it); lin.push({item:it,qtd:1,tam:sz.length===1?sz[0]:""}); draw(); };
+    };
+    draw();
+    $("#fMat").onsubmit=async e=>{ e.preventDefault();
+      if(!lin.length){ toast("Adicione pelo menos um item."); return; }
+      if(lin.some(l=>!l.tam)){ toast("Informe o tamanho de todos os itens."); return; }
+      const base={tipo:"material",data:$("#pData").value,colaborador:$("#pPara").value.trim(),matricula:"",empresa:$("#pSet").value.trim(),funcao:"Pedido de material",tomador:false,kit:lin.map(l=>({item:l.item,tam:l.tam,qtd:Number(l.qtd)})),obs:$("#pObs").value.trim(),precisaLiberar:true,solicitanteId:S.me.id,criadoEm:new Date().toISOString()};
+      $("#pSave").disabled=true;
+      try{ let n=proxNum("PED"); for(let tries=0;tries<20;tries++){ const id="PED-"+String(n).padStart(4,"0"); const ref=S.db.collection("solicitacoes").doc(id); const ex=await ref.get(); if(ex.exists){ n++; continue; } await ref.set({...base,num:id}); closeModal(); toast(id+" enviado. Aguardando liberação do SESMT."); return; } }
+      catch(err){ failWrite(err); $("#pSave").disabled=false; }
+    };
+  });
+}
+function formLiberar(s,negar){
+  $("#actBox").innerHTML=`<form id="fLib" class="card" style="display:grid;gap:12px"><h3><span class="role sesmt">SESMT</span> ${negar?"Não liberar":"Liberar saída"}</h3>
+  ${negar?`<label class="f"><span>Motivo (a Admissão vai ver)</span><input id="lMot" required></label>`:`<p class="muted" style="margin:0">Depois de liberado, o estoque separa e registra a entrega. Os itens já ficam reservados.</p><label class="f"><span>Observação (opcional)</span><input id="lMot"></label>`}
+  <div class="row" style="justify-content:flex-end"><button class="btn ${negar?"danger":"pri"}">${negar?"Confirmar: não liberar":"Liberar"}</button></div></form>`;
+  $("#fLib").onsubmit=async e=>{ e.preventDefault(); try{ await S.db.collection("solicitacoes").doc(s._id).update({liberacao:{data:today(),porId:S.me.id,negada:!!negar,motivo:$("#lMot").value.trim()}}); closeModal(); toast(negar?s.num+" não liberada.":s.num+" liberada. Já pode ser entregue."); }catch(err){ failWrite(err); } };
+  $("#actBox").scrollIntoView({block:"nearest"});
 }
 function failWrite(err){ console.error(err); if(err&&err.code==="permission"){ toast("Seu usuário não tem permissão para isso. Fale com o gestor."); return; } if(err && err.code==="invalid_argument" ){ S.readonly=true; toast("Não foi possível gravar: seu acesso é só de leitura."); renderView(); } else if(err&&err.code==="quota_exceeded") toast("O banco chegou ao limite de registros. Avise o Bruno."); else toast("Não foi possível gravar agora. Tente de novo em instantes."); }
 
 function verSol(id){
   const s=S.sols.find(x=>x._id===id); if(!s) return;
   const st=solStatus(s);
-  const steps=[["Solicitada",true],["Entregue",!!s.entrega],["Desligado",!!s.desligamento],["Devolvido",!!s.devolucao]];
+  const mat=s.tipo==="material";
+  const steps=[["Solicitada",true],...(s.precisaLiberar?[["Liberada",!!(s.liberacao&&!s.liberacao.negada)]]:[]),["Entregue",!!s.entrega],...(mat?[]:[["Desligado",!!s.desligamento],["Devolvido",!!s.devolucao]])];
   const custo=(s.kit||[]).reduce((a,l)=>a+(l.cond==="Seminovo"?0:(Number(itemInfo(l.item).custo)||0)*(Number(l.qtd)||0)),0);
-  modal(`<header><div><h3>${esc(s.colaborador)} <span class="muted mono">${esc(s.num)}</span></h3><p>${esc(s.empresa)} · ${esc(s.funcao)}${s.matricula?` · matrícula ${esc(s.matricula)}`:""}</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
+  modal(`<header><div><h3>${esc(s.colaborador)} <span class="muted mono">${esc(s.num)}</span></h3><p>${mat?`Pedido de material${s.empresa?" · "+esc(s.empresa):""}`:`${esc(s.empresa)} · ${esc(s.funcao)}`}${s.matricula?` · matrícula ${esc(s.matricula)}`:""}</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
   <div class="row"><span class="pill ${STATUS_PILL[st]}">${esc(st)}</span>${s.tamCalcado?`<span class="pill mute">Calçado ${esc(s.tamCalcado)}</span>`:""}${s.tamRoupa?`<span class="pill mute">Roupa ${esc(s.tamRoupa)}</span>`:""}</div>
-  ${s.cancelada||s.tomador?"":`<div class="steps">${steps.map(([l,d])=>`<div class="${d?"done":""}">${l}</div>`).join("")}</div>`}
+  ${s.cancelada||s.tomador||(s.liberacao&&s.liberacao.negada)?"":`<div class="steps">${steps.map(([l,d])=>`<div class="${d?"done":""}">${l}</div>`).join("")}</div>`}
   ${(s.kit||[]).length?`<div class="tablewrap"><table><thead><tr><th>Item</th><th>Tam.</th><th class="n">Qtd</th><th>Entregue como</th>${s.devolucao?`<th class="n">Devolvido</th>`:""}</tr></thead><tbody>${s.kit.map(l=>`<tr><td class="wrapcell">${esc(l.item)}</td><td>${esc(l.tam)}</td><td class="n">${l.qtd}</td><td>${esc(l.cond||"—")}</td>${s.devolucao?`<td class="n">${l.qtdDev??0}</td>`:""}</tr>`).join("")}</tbody></table></div>`:`<div class="note">Sem itens do nosso estoque${s.tomador?" (fardamento do tomador)":""}.</div>`}
   <div class="list" style="font-size:.9rem">
     <div class="item"><span class="muted">Solicitada em ${fmtD(s.data)} por</span><span>${esc(nameOf(s.solicitanteId))}</span></div>
+    ${s.liberacao?`<div class="item"><span class="muted">${s.liberacao.negada?"Não liberada":"Liberada"} em ${fmtD(s.liberacao.data)} por</span><span>${esc(nameOf(s.liberacao.porId))}${s.liberacao.motivo?" · "+esc(s.liberacao.motivo):""}</span></div>`:""}
     ${s.entrega?`<div class="item"><span class="muted">Entregue em ${fmtD(s.entrega.data)} por</span><span>${esc(nameOf(s.entrega.porId))} · ficha ${s.entrega.ficha?"assinada":"<b style='color:var(--bad)'>não assinada</b>"}</span></div>`:""}
     ${s.desligamento?`<div class="item"><span class="muted">Desligamento</span><span>${fmtD(s.desligamento.data)} · informado por ${esc(nameOf(s.desligamento.porId))}</span></div>`:""}
     ${s.devolucao?`<div class="item"><span class="muted">Devolução em ${fmtD(s.devolucao.data)}</span><span>${esc(s.devolucao.tipo)} · ${esc(nameOf(s.devolucao.porId))}</span></div>`:""}
-    ${custo?`<div class="item"><span class="muted">Custo do kit (itens novos)</span><span class="num">${fmtR(custo)}</span></div>`:""}
+    ${custo?`<div class="item"><span class="muted">Custo (itens novos)</span><span class="num">${fmtR(custo)}</span></div>`:""}
     ${s.obs?`<div class="item"><span class="muted">Observações</span><span>${esc(s.obs)}</span></div>`:""}
   </div>
   <div class="row" style="justify-content:flex-end">
     ${s.entrega&&S.dl?`<button class="btn" data-a="ficha">Baixar ficha de EPI</button>`:""}
-    ${st==="Aguardando entrega"?`<button class="btn danger" data-a="cancelar">Cancelar</button><button class="btn pri" data-a="entregar">Registrar entrega <span class="role est" style="background:transparent;color:inherit;padding:0">· estoquista</span></button>`:""}
-    ${st==="Em uso"?`<button class="btn pri" data-a="deslig">Informar desligamento <span style="opacity:.8">· solicitante</span></button>`:""}
+    ${st==="Aguardando liberação"?`<button class="btn danger" data-a="cancelar">Cancelar</button>${podeLiberar()?`<button class="btn danger" data-a="negar">Não liberar</button><button class="btn pri" data-a="liberar">Liberar <span style="opacity:.8">· SESMT</span></button>`:`<span class="pill warn">Esperando o SESMT liberar</span>`}`:""}
+    ${st==="Aguardando entrega"?`<button class="btn danger" data-a="cancelar">Cancelar</button>${roleKey()==="sol"?"":`<button class="btn pri" data-a="entregar">Registrar entrega <span style="opacity:.8">· estoque</span></button>`}`:""}
+    ${st==="Em uso"?`<button class="btn pri" data-a="deslig">Informar desligamento <span style="opacity:.8">· admissão</span></button>`:""}
     ${st==="Aguardando devolução"?`<button class="btn pri" data-a="devolver">Registrar devolução <span style="opacity:.8">· estoquista</span></button>`:""}
   </div><div id="actBox"></div>`, r=>{
-    r.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>({entregar:()=>formEntrega(s),deslig:()=>formDeslig(s),devolver:()=>formDev(s),cancelar:()=>formCancel(s),ficha:()=>baixarFicha(s)})[b.dataset.a]());
+    r.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>({liberar:()=>formLiberar(s,false),negar:()=>formLiberar(s,true),entregar:()=>formEntrega(s),deslig:()=>formDeslig(s),devolver:()=>formDev(s),cancelar:()=>formCancel(s),ficha:()=>baixarFicha(s)})[b.dataset.a]());
   });
 }
 function formEntrega(s){
   const st=stockCache; const kit=s.kit.map(l=>{ const r=st.find(x=>x.sku===sku(l.item,l.tam)); return {...l, cond:(r&&r.n>=l.qtd)?"Novo":(r&&r.s>=l.qtd)?"Seminovo":"Novo"}; });
   const draw=()=>{
-    $("#actBox").innerHTML=`<form id="fEnt" class="card" style="display:grid;gap:12px"><h3><span class="role est">Estoquista</span> Entrega do kit</h3>
+    $("#actBox").innerHTML=`<form id="fEnt" class="card" style="display:grid;gap:12px"><h3><span class="role est">Estoque</span> ${s.tipo==="material"?"Entrega do material":"Entrega do kit"}</h3>
     <div class="tablewrap"><table><thead><tr><th>Item</th><th>Tam.</th><th class="n">Qtd</th><th>Sai como</th><th>Saldo</th></tr></thead><tbody>${kit.map((l,i)=>{ const r=stockCache.find(x=>x.sku===sku(l.item,l.tam))||{n:0,s:0}; const have=l.cond==="Seminovo"?r.s:r.n; return `<tr><td class="wrapcell">${esc(l.item)}</td><td><select data-et="${i}" style="width:84px">${opts(sizesOf(l.item),l.tam)}</select></td><td class="n">${l.qtd}</td><td><select data-ec="${i}" style="width:120px">${opts(["Novo","Seminovo"],l.cond)}</select></td><td>${have>=l.qtd?`<span class="pill ok">${have} ${l.cond.toLowerCase()}</span>`:`<span class="pill bad">só ${Math.max(0,have)}</span>`}</td></tr>`; }).join("")}</tbody></table></div>
     <div class="form"><label class="f"><span>Data da entrega</span><input type="date" id="eData" value="${today()}" required></label>
     <label class="chk" style="align-self:end"><input type="checkbox" id="eFicha" checked> Ficha de EPI assinada (NR-6)</label></div>
@@ -810,7 +867,7 @@ function formEntrega(s){
   draw();
 }
 function formDeslig(s){
-  $("#actBox").innerHTML=`<form id="fDes" class="card" style="display:grid;gap:12px"><h3><span class="role sol">Solicitante</span> Desligamento</h3>
+  $("#actBox").innerHTML=`<form id="fDes" class="card" style="display:grid;gap:12px"><h3><span class="role sol">Admissão</span> Desligamento</h3>
   <label class="f"><span>Data do desligamento</span><input type="date" id="dData" value="${today()}" required></label>
   <p class="muted" style="margin:0">Oriente o colaborador a devolver o kit no almoxarifado. O estoquista recebe e as peças vão para higienização.</p>
   <div class="row" style="justify-content:flex-end"><button class="btn pri">Informar desligamento</button></div></form>`;
@@ -829,7 +886,7 @@ function formDev(s){
   };
 }
 function formCancel(s){
-  $("#actBox").innerHTML=`<div class="card" style="display:grid;gap:10px"><b>Cancelar ${esc(s.num)}?</b><p class="muted" style="margin:0">A reserva do kit é liberada. A ficha continua no histórico como cancelada.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Voltar</button><button class="btn danger" id="cOk">Cancelar admissão</button></div></div>`;
+  $("#actBox").innerHTML=`<div class="card" style="display:grid;gap:10px"><b>Cancelar ${esc(s.num)}?</b><p class="muted" style="margin:0">A reserva do kit é liberada. A ficha continua no histórico como cancelada.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Voltar</button><button class="btn danger" id="cOk">Cancelar solicitação</button></div></div>`;
   $("#cOk").onclick=async()=>{ try{ await S.db.collection("solicitacoes").doc(s._id).update({cancelada:{em:today(),porId:S.me.id}}); closeModal(); toast(s.num+" cancelada."); }catch(err){ failWrite(err); } };
 }
 async function baixarFicha(s){
@@ -851,7 +908,7 @@ function vEstoque(){
   return `<div class="pagehead"><div><h2>Estoque</h2><p>Disponível = Novo + Seminovo. Reservado = kits pedidos e ainda não entregues. “Comprar” aparece quando Disponível − Reservado chega no ponto de reposição.</p></div>${S.dl?`<button class="btn" data-act="csv-est">Baixar planilha (CSV)</button>`:""}</div>
   <div class="filters"><div class="seg">${btn("disp","Disponíveis")}${btn("ativos","Com movimento")}${btn("comprar","A comprar")}${btn("hig","Em higienização")}${btn("todos","Todos")}</div><input type="search" id="estBusca" placeholder="Buscar item ou tamanho…" value="${esc(S.ui.estBusca)}"></div>
   <div class="tablewrap"><table><thead><tr><th>Item</th><th>Tam.</th><th class="n">Novo</th><th class="n">Seminovo</th><th class="n">Em hig.</th><th class="n">Reservado</th><th class="n">Livre</th><th class="n">Pedido</th><th class="n">Ponto</th><th>Situação</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${esc(r.item)}${r.local?`<br><small class="muted">${esc(r.local)}</small>`:""}</td><td>${esc(r.tam)}</td><td class="n">${r.n}</td><td class="n">${r.s}</td><td class="n">${r.h}</td><td class="n">${r.res}</td><td class="n"><b>${r.proj}</b></td><td class="n">${r.aberto||""}</td><td class="n">${r.ponto??"—"}</td><td><span class="pill ${r.sitC}">${esc(r.sit)}${r.sug?" "+r.sug:""}</span></td><td><button class="btn sm" data-act="param" data-sku="${esc(r.sku)}">Ajustar</button></td></tr>`).join("")||`<tr><td colspan="11" class="muted">${f==="disp"?"Nenhum tamanho com saldo disponível agora. Lance o “Estoque inicial” em Movimentar ou veja “Todos”.":f==="ativos"?"Nenhum item com movimento ainda. Comece lançando o “Estoque inicial” em Movimentar.":"Nada neste filtro."}</td></tr>`}
+  ${rows.map(r=>`<tr><td>${esc(r.item)}${r.local?`<br><small class="muted">${esc(r.local)}</small>`:""}</td><td>${esc(r.tam)}</td><td class="n">${r.n}</td><td class="n">${r.s}</td><td class="n">${r.h}</td><td class="n">${r.res}</td><td class="n"><b>${r.proj}</b></td><td class="n">${r.aberto||""}</td><td class="n">${r.ponto??"—"}</td><td><span class="pill ${r.sitC}">${esc(r.sit)}${r.sug?" "+r.sug:""}</span></td><td>${isGestor()?`<button class="btn sm" data-act="param" data-sku="${esc(r.sku)}">Ajustar</button>`:""}</td></tr>`).join("")||`<tr><td colspan="11" class="muted">${f==="disp"?"Nenhum tamanho com saldo disponível agora. Lance o “Estoque inicial” em Movimentar ou veja “Todos”.":f==="ativos"?"Nenhum item com movimento ainda. Comece lançando o “Estoque inicial” em Movimentar.":"Nada neste filtro."}</td></tr>`}
   </tbody></table></div>`;
 }
 function formParam(k){
@@ -871,7 +928,7 @@ function formParam(k){
 // ---------- MOVIMENTAR ----------
 function vMov(){
   const recentes=[...S.movs].sort((a,b)=>(b.criadoEm||"").localeCompare(a.criadoEm||"")).slice(0,8);
-  return `<div class="pagehead"><div><h2>Movimentar</h2><p><span class="role est">Estoquista</span> Tudo que mexe no estoque e não é admissão nem devolução de desligamento (essas saem sozinhas das fichas de admissão).</p></div></div>
+  return `<div class="pagehead"><div><h2>Movimentar</h2><p><span class="role ${esc(roleKey())}">${esc(ROLES[roleKey()]?.nome||"")}</span> Tudo que mexe no estoque e não é admissão nem devolução de desligamento (essas saem sozinhas das fichas de admissão).</p></div></div>
   <div class="grid2">${Object.entries(TIPOS).map(([t,i])=>`<button class="card clickable" style="text-align:left;cursor:pointer" data-act="mov" data-tipo="${esc(t)}"><h3>${esc(t)}</h3><p class="muted" style="margin:4px 0 0">${esc(i.help)}</p></button>`).join("")}</div>
   <div class="card"><h3>Últimos lançamentos</h3><div class="list">${recentes.map(movRow).join("")||`<div class="empty">Nenhum lançamento ainda.</div>`}</div></div>`;
 }
@@ -887,8 +944,8 @@ function formMov(tipo,pre={}){
     <label class="f"><span>Condição</span><select id="mCond">${opts(T.conds,pre.cond||T.conds[0])}</select></label>
     <label class="f"><span>Quantidade</span><input id="mQtd" type="number" min="1" required value="${pre.qtd||""}"></label>
     <label class="f"><span>Data</span><input id="mData" type="date" value="${today()}" required></label>
-    ${tipo==="Entrada de compra"?`<label class="f"><span>NF / documento</span><input id="mDoc" placeholder="NF 27253"></label>`:""}
-    <label class="f full"><span>${/Saída|Retorno/.test(tipo)?"Colaborador e motivo":"Observações"}</span><input id="mObs"></label>
+    ${tipo==="Entrada de compra"||tipo==="Saída com nota fiscal"?`<label class="f"><span>Nº da NF</span><input id="mDoc" placeholder="NF 27253" ${tipo==="Saída com nota fiscal"?"required":""}></label>`:""}
+    <label class="f full"><span>${tipo==="Saída com nota fiscal"?"Destino e motivo (fornecedor, conserto, filial…)":/Saída|Retorno/.test(tipo)?"Colaborador e motivo":"Observações"}</span><input id="mObs" ${tipo==="Saída com nota fiscal"?"required":""}></label>
     <div class="full" id="mInfo"></div>
     <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" id="mSave">Lançar</button></div>
   </form>`, ()=>{
@@ -902,7 +959,7 @@ function formMov(tipo,pre={}){
       const d=movDelta({tipo,cond,qtd:q}); if(r.n+d.n<0||r.s+d.s<0||r.h+d.h<0){ toast("Quantidade maior que o saldo nessa condição."); return; }
       const ped=$("#mPed")?S.compras.find(x=>x._id===$("#mPed").value):null;
       if(tipo==="Entrada de compra" && $("#mPed") && !$("#mPed").value){ toast("Escolha o pedido ou “Sem pedido”."); return; }
-      const doc={tipo,data:$("#mData").value,item:it.value,tam:tm.value,cond,qtd:q,pedido:ped?ped.pedido:"",doc:$("#mDoc")?$("#mDoc").value.trim():"",obs:$("#mObs").value.trim(),porId:S.me.id,criadoEm:new Date().toISOString()};
+      const doc={tipo,data:$("#mData").value,item:it.value,tam:tm.value,cond,qtd:q,pedido:ped?ped.pedido:"",doc:$("#mDoc")?(v=>v&&/^\d/.test(v)?"NF "+v:v)($("#mDoc").value.trim()):"",obs:$("#mObs").value.trim(),porId:S.me.id,criadoEm:new Date().toISOString()};
       $("#mSave").disabled=true;
       try{ await S.db.collection("movimentacoes").add(doc); closeModal(); toast("Lançado: "+tipo+" · "+doc.item+" "+doc.tam+" ("+q+")."); }catch(err){ failWrite(err); $("#mSave").disabled=false; }
     };
@@ -913,7 +970,10 @@ function formMov(tipo,pre={}){
 function vCompras(){
   const comprar=stockCache.filter(r=>r.sit==="Comprar"||r.sit==="Falta p/ kits");
   const peds=[...S.compras].sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-  return `<div class="pagehead"><div><h2>Compras</h2><p><span class="role com">Comprador</span> Faça o pedido do que está em “Comprar”. Quando chegar, o estoquista dá entrada pelo mesmo nº de pedido e o recebido atualiza aqui.</p></div><div class="row"><button class="btn" data-act="importar-nf">Importar nota fiscal</button><button class="btn pri" data-act="nova-compra">+ Novo pedido</button></div></div>
+  return `<div class="pagehead"><div><h2>Compras</h2><p><span class="role com">Compras</span> Pedidos e notas fiscais. Dê entrada pela NF (XML ou à mão) e lance a NF de saída quando o material sair com nota.</p></div><div class="row"><button class="btn" data-act="importar-nf">NF de entrada (XML)</button><button class="btn" data-act="mov" data-tipo="Entrada de compra">NF de entrada (à mão)</button><button class="btn" data-act="mov" data-tipo="Saída com nota fiscal">NF de saída</button><button class="btn pri" data-act="nova-compra">+ Novo pedido</button></div></div>
+  ${(()=>{ const g={}; S.movs.filter(m=>m.doc&&(m.tipo==="Entrada de compra"||m.tipo==="Saída com nota fiscal")).forEach(m=>{ const ent=m.tipo==="Entrada de compra"; const k=(ent?"E":"S")+"|"+m.doc; const o=g[k]=g[k]||{ent,doc:m.doc,data:m.data,qtd:0,itens:new Set(),ref:ent?(m.obs||"").split(",")[0]:m.obs,por:m.porId}; o.qtd+=Number(m.qtd)||0; o.itens.add(m.item); if(m.data>o.data) o.data=m.data; });
+    const L=Object.values(g).sort((a,b)=>(b.data||"").localeCompare(a.data||"")).slice(0,30);
+    return `<div class="card"><h3>Notas fiscais lançadas</h3>${L.length?`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>NF</th><th>Fornecedor / destino</th><th class="n">Itens</th><th class="n">Peças</th><th>Lançado por</th></tr></thead><tbody>${L.map(o=>`<tr><td>${fmtD(o.data)}</td><td><span class="pill ${o.ent?"ok":"bad"}">${o.ent?"Entrada":"Saída"}</span></td><td class="mono">${esc(o.doc)}</td><td class="wrapcell">${esc(o.ref||"—")}</td><td class="n">${o.itens.size}</td><td class="n">${o.qtd}</td><td>${esc(nameOf(o.por))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Nenhuma nota lançada ainda.</div>`}</div>`; })()}
   <div class="card"><h3>O que comprar agora <span class="pill ${comprar.length?"bad":"ok"}">${comprar.length}</span></h3>
   ${comprar.length?`<div class="tablewrap"><table><thead><tr><th>Item</th><th>Tam.</th><th class="n">Livre</th><th class="n">Ponto</th><th class="n">Já pedido</th><th class="n">Sugestão</th><th></th></tr></thead><tbody>${comprar.map(r=>`<tr><td>${esc(r.item)}</td><td>${esc(r.tam)}</td><td class="n">${r.proj}</td><td class="n">${r.ponto??"—"}</td><td class="n">${r.aberto}</td><td class="n"><b>${r.sug}</b></td><td><button class="btn sm" data-act="nova-compra" data-sku="${esc(r.sku)}">Pedir</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Nada abaixo do ponto de reposição. ${stockCache.some(r=>r.sit==="Sem ponto de reposição")?"Alguns itens ainda não têm ponto de reposição: defina na aba Estoque.":""}</div>`}</div>
   <div class="card"><h3>Pedidos</h3>${peds.length?`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Pedido</th><th>Fornecedor</th><th>Item</th><th>Tam.</th><th class="n">Pedido</th><th class="n">Recebido</th><th class="n">Valor</th><th>Previsão</th><th>Status</th><th></th></tr></thead><tbody>${peds.map(c=>{ const [st,cl]=compraStatus(c); return `<tr><td>${fmtD(c.data)}</td><td class="mono">${esc(c.pedido)}</td><td>${esc(c.fornecedor)}</td><td>${esc(c.item)}</td><td>${esc(c.tam)}</td><td class="n">${c.qtd}</td><td class="n">${recebidoCompra(c)}</td><td class="n">${fmtR((Number(c.qtd)||0)*(Number(c.valor)||0))}</td><td>${fmtD(c.previsao)}</td><td><span class="pill ${cl}">${st}</span></td><td>${cl!=="ok"&&!c.cancelada?`<button class="btn sm danger" data-act="cancel-compra" data-id="${esc(c._id)}">Cancelar</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>`:`<div class="empty">Nenhum pedido lançado.</div>`}</div>`;
@@ -923,7 +983,7 @@ function formCompra(k,itemNome){
   const itens=(S.cat.itens||[]).map(i=>i.nome);
   const forn=[...new Set(S.compras.map(c=>c.fornecedor).filter(Boolean))];
   const d=new Date(); const pedSug=today().replace(/-/g,"")+"-"+String(S.compras.length+1).padStart(3,"0");
-  modal(`<header><div><h3>Novo pedido de compra</h3><p><span class="role com">Comprador</span> Uma linha por tamanho. Preencha só os tamanhos que vai pedir.</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
+  modal(`<header><div><h3>Novo pedido de compra</h3><p><span class="role com">Compras</span> Uma linha por tamanho. Preencha só os tamanhos que vai pedir.</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
   <form id="fCom" class="form">
     <label class="f"><span>Nº do pedido</span><input id="cPed" required value="${esc(pedSug)}"></label>
     <label class="f"><span>Data do pedido</span><input id="cData" type="date" value="${today()}" required></label>
@@ -1075,11 +1135,12 @@ async function gravarNF(){
 function vHist(){
   const ev=[];
   S.movs.forEach(m=>ev.push({d:m.data,c:m.criadoEm||m.data,t:`${m.tipo} · ${m.item} ${m.tam} (${m.qtd} ${String(m.cond).toLowerCase()})`,s:[m.pedido&&"pedido "+m.pedido,m.doc,m.obs].filter(Boolean).join(" · "),p:m.porId}));
-  S.sols.forEach(s=>{ ev.push({d:s.data,c:s.criadoEm||s.data,t:`Admissão aberta · ${s.colaborador} (${s.num})`,s:`${s.empresa} · ${s.funcao}`,p:s.solicitanteId});
-    if(s.entrega) ev.push({d:s.entrega.data,c:s.entrega.data,t:`Kit entregue · ${s.colaborador} (${s.num})`,s:(s.kit||[]).map(l=>`${l.qtd}× ${l.item} ${l.tam} ${l.cond||""}`).join(", "),p:s.entrega.porId});
+  S.sols.forEach(s=>{ const mat=s.tipo==="material"; ev.push({d:s.data,c:s.criadoEm||s.data,t:`${mat?"Pedido de material":"Admissão aberta"} · ${s.colaborador} (${s.num})`,s:mat?(s.kit||[]).map(l=>`${l.qtd}× ${l.item} ${l.tam}`).join(", "):`${s.empresa} · ${s.funcao}`,p:s.solicitanteId});
+    if(s.liberacao) ev.push({d:s.liberacao.data,c:s.liberacao.data,t:`${s.liberacao.negada?"Não liberada":"Liberada"} pelo SESMT · ${s.colaborador} (${s.num})`,s:s.liberacao.motivo||"",p:s.liberacao.porId});
+    if(s.entrega) ev.push({d:s.entrega.data,c:s.entrega.data,t:`${mat?"Material":"Kit"} entregue · ${s.colaborador} (${s.num})`,s:(s.kit||[]).map(l=>`${l.qtd}× ${l.item} ${l.tam} ${l.cond||""}`).join(", "),p:s.entrega.porId});
     if(s.desligamento) ev.push({d:s.desligamento.data,c:s.desligamento.data,t:`Desligamento · ${s.colaborador} (${s.num})`,s:"",p:s.desligamento.porId});
     if(s.devolucao) ev.push({d:s.devolucao.data,c:s.devolucao.data,t:`Kit devolvido para higienização · ${s.colaborador} (${s.num})`,s:s.devolucao.tipo,p:s.devolucao.porId});
-    if(s.cancelada) ev.push({d:s.cancelada.em,c:s.cancelada.em,t:`Admissão cancelada · ${s.colaborador} (${s.num})`,s:"",p:s.cancelada.porId}); });
+    if(s.cancelada) ev.push({d:s.cancelada.em,c:s.cancelada.em,t:`Solicitação cancelada · ${s.colaborador} (${s.num})`,s:"",p:s.cancelada.porId}); });
   S.compras.forEach(c=>ev.push({d:c.data,c:c.criadoEm||c.data,t:`Pedido ${c.pedido} · ${c.qtd}× ${c.item} ${c.tam}`,s:c.fornecedor,p:c.porId}));
   const b=S.ui.histBusca.toLowerCase();
   const lst=ev.filter(e=>!b||(e.t+" "+e.s).toLowerCase().includes(b)).sort((a,c)=>(c.d||"").localeCompare(a.d||"")||(c.c||"").localeCompare(a.c||"")).slice(0,300);
@@ -1107,7 +1168,7 @@ function vCad(){
     body=`<div class="tablewrap"><table><thead><tr><th>Item</th><th>Categoria</th><th>Tamanhos</th><th>Nº CA</th><th class="n">Custo (R$)</th><th></th></tr></thead><tbody>${(S.cat.itens||[]).map((i,ix)=>`<tr><td>${esc(i.nome)}</td><td>${esc(i.cat)}</td><td>${esc(i.tipoTam)}</td><td>${esc(i.ca||"—")}</td><td class="n">${i.custo?fmtN(i.custo):"—"}</td><td><button class="btn sm" data-act="item-ed" data-i="${ix}">Editar</button></td></tr>`).join("")}</tbody></table></div>
     <form id="fItem" class="card form"><h3 class="full">Novo item</h3>
       <label class="f full"><span>Nome</span><input id="iN" required></label>
-      <label class="f"><span>Categoria</span><select id="iC">${opts(["Fardamento","EPI"],"Fardamento")}</select></label>
+      <label class="f"><span>Categoria</span><select id="iC">${opts(["Fardamento","EPI","Expediente"],"Fardamento")}</select></label>
       <label class="f"><span>Tamanhos</span><select id="iT">${opts(["Roupa","Calçado","Único"],"Roupa")}</select></label>
       <label class="f"><span>Nº CA</span><input id="iCA"></label>
       <label class="f"><span>Custo unitário</span><input id="iV" type="number" step="0.01" min="0"></label>
@@ -1117,7 +1178,7 @@ function vCad(){
     <form id="fEmp" class="card form"><h3 class="full">Nova empresa / tomador</h3><label class="f"><span>Nome</span><input id="eN" required></label><label class="f"><span>Quem fornece o fardamento</span><select id="eR"><option value="Fênix RH" selected>Nosso estoque</option><option value="Tomador">Tomador</option></select></label><div class="row" style="align-self:end"><button class="btn pri">Cadastrar</button></div></form>`;
   } else if(t==="equipe"){
     const ps=[...S.perfis].sort((a,b)=>(b.ativo-a.ativo)||a.nome.localeCompare(b.nome));
-    body=`<div class="card"><p class="muted" style="margin-top:0">Cada pessoa entra no site com usuário e senha. O papel define o que ela vê: o <b>Gestor</b> vê tudo; Solicitante, Estoquista e Comprador só lançam.</p><div class="list">${ps.map(p=>{ const eu=p.user_id===S.me.id; return `<div class="item"><div class="t"><b>${esc(p.nome)}${eu?" (você)":""}${p.ativo?"":` <span class="pill mute">desativado</span>`}</b><small>usuário: <span class="mono">${esc(p.usuario)}</span></small></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${eu?`<span class="role ${esc(p.papel)}">${esc(ROLES[p.papel]?.nome||"—")}</span>`:`<select data-act="eq-role" data-id="${esc(p.user_id)}" style="width:auto" ${p.ativo?"":"disabled"}>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${p.papel===k?"selected":""}>${v.nome}</option>`).join("")}</select>`}<button class="btn sm" data-act="eq-senha" data-id="${esc(p.user_id)}">Nova senha</button>${eu?"":`<button class="btn sm ${p.ativo?"danger":""}" data-act="eq-ativo" data-id="${esc(p.user_id)}">${p.ativo?"Desativar":"Reativar"}</button>`}</div></div>`; }).join("")||`<div class="empty">Ninguém cadastrado ainda.</div>`}</div></div>
+    body=`<div class="card"><p class="muted" style="margin-top:0">Cada pessoa entra no site com usuário e senha. O papel define o que ela vê: o <b>Gestor geral</b> vê tudo; <b>Admissão</b> faz as solicitações; <b>SESMT</b> libera as saídas e acompanha entradas e saídas; <b>Compras</b> lança pedidos e notas fiscais; <b>Estoquista</b> entrega e recebe.</p><div class="list">${ps.map(p=>{ const eu=p.user_id===S.me.id; return `<div class="item"><div class="t"><b>${esc(p.nome)}${eu?" (você)":""}${p.ativo?"":` <span class="pill mute">desativado</span>`}</b><small>usuário: <span class="mono">${esc(p.usuario)}</span></small></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${eu?`<span class="role ${esc(p.papel)}">${esc(ROLES[p.papel]?.nome||"—")}</span>`:`<select data-act="eq-role" data-id="${esc(p.user_id)}" style="width:auto" ${p.ativo?"":"disabled"}>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${p.papel===k?"selected":""}>${v.nome}</option>`).join("")}</select>`}<button class="btn sm" data-act="eq-senha" data-id="${esc(p.user_id)}">Nova senha</button>${eu?"":`<button class="btn sm ${p.ativo?"danger":""}" data-act="eq-ativo" data-id="${esc(p.user_id)}">${p.ativo?"Desativar":"Reativar"}</button>`}</div></div>`; }).join("")||`<div class="empty">Ninguém cadastrado ainda.</div>`}</div></div>
     <form id="fUser" class="card form"><h3 class="full">Novo acesso</h3>
       <label class="f"><span>Nome</span><input id="uN" required placeholder="ex.: João da Silva"></label>
       <label class="f"><span>Usuário (para entrar)</span><input id="uU" required autocapitalize="none" spellcheck="false" placeholder="ex.: joao.silva" pattern="[A-Za-z0-9._\\-]{3,}"></label>
@@ -1125,16 +1186,16 @@ function vCad(){
       <label class="f"><span>Senha provisória</span><input id="uS" required minlength="6" value="${senhaSugerida()}"></label>
       <div class="full row" style="justify-content:flex-end"><button class="btn pri" id="uBtn">Criar acesso</button></div></form>`;
   }
-  return `<div class="pagehead"><div><h2>Cadastros</h2><p>Kits por empresa e função (Manual de Fardamento Rev. 9), itens com custo e CA, empresas e os acessos da equipe. Mudanças valem na hora para todos.</p></div></div>
+  return `<div class="pagehead"><div><h2>Cadastros</h2><p>Kits por empresa e função (Manual de Fardamento Rev. 9), itens (EPI, fardamento e expediente) com custo e CA, empresas e os acessos da equipe. Mudanças valem na hora para todos.</p></div></div>
   <div class="seg" style="align-self:start;width:max-content;max-width:100%;overflow-x:auto">${btn("kits","Kits")}${btn("itens","Itens")}${btn("empresas","Empresas")}${btn("equipe","Acessos")}</div>${body}`;
 }
 async function saveCat(patch,msg){ try{ await S.db.doc("config/catalogo").update(patch); toast(msg); }catch(err){ failWrite(err); } }
 function formItemEd(ix){
   const i=S.cat.itens[ix];
   modal(`<header><div><h3>${esc(i.nome)}</h3><p>O custo entra no valor do estoque e no custo de cada kit.</p></div><button class="x" data-close aria-label="Fechar">×</button></header>
-  <form id="fIE" class="form"><label class="f"><span>Nº CA</span><input id="ieCA" value="${esc(i.ca||"")}"></label><label class="f"><span>Custo unitário (R$)</span><input id="ieV" type="number" step="0.01" min="0" value="${i.custo||""}"></label><label class="f full"><span>Observação</span><input id="ieO" value="${esc(i.obs||"")}"></label>
+  <form id="fIE" class="form"><label class="f"><span>Categoria</span><select id="ieC">${opts(["Fardamento","EPI","Expediente"],i.cat||"Fardamento")}</select></label><label class="f"><span>Nº CA</span><input id="ieCA" value="${esc(i.ca||"")}"></label><label class="f"><span>Custo unitário (R$)</span><input id="ieV" type="number" step="0.01" min="0" value="${i.custo||""}"></label><label class="f full"><span>Observação</span><input id="ieO" value="${esc(i.obs||"")}"></label>
   <div class="full row" style="justify-content:flex-end"><button class="btn pri">Salvar</button></div></form>`,()=>{
-    $("#fIE").onsubmit=e=>{ e.preventDefault(); const itens=S.cat.itens.map((x,k)=>k===ix?{...x,ca:$("#ieCA").value.trim(),custo:Number($("#ieV").value)||0,obs:$("#ieO").value.trim()}:x); closeModal(); saveCat({itens},"Item atualizado."); };
+    $("#fIE").onsubmit=e=>{ e.preventDefault(); const itens=S.cat.itens.map((x,k)=>k===ix?{...x,cat:$("#ieC").value,ca:$("#ieCA").value.trim(),custo:Number($("#ieV").value)||0,obs:$("#ieO").value.trim()}:x); closeModal(); saveCat({itens},"Item atualizado."); };
   });
 }
 
@@ -1145,7 +1206,7 @@ function meuAcesso(){
   modal(`<header><div><h3>${esc(S.me.name)}</h3><p>Usuário <span class="mono">${esc(S.me.usuario)}</span> · <span class="role ${esc(S.me.papelReal)}">${esc(ROLES[S.me.papelReal]?.nome||"")}</span></p></div><button class="x" data-close aria-label="Fechar">×</button></header>
   ${g?`<div><p class="muted" style="margin:0 0 6px">Ver o app como (só muda a sua tela):</p><div class="list">${Object.entries(ROLES).map(([k,v])=>`<button class="item clickable" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;width:100%" data-role="${k}"><div class="t"><b><span class="role ${k}">${v.nome}</span></b><small>${v.desc}</small></div>${roleKey()===k?`<span class="pill ok">atual</span>`:""}</button>`).join("")}</div></div>`:""}
   <form id="fSenha" class="form"><h3 class="full">Trocar minha senha</h3><label class="f"><span>Nova senha (mínimo 6)</span><input id="nsA" type="password" minlength="6" required autocomplete="new-password"></label><label class="f"><span>Repita a nova senha</span><input id="nsB" type="password" minlength="6" required autocomplete="new-password"></label><div class="full row" style="justify-content:space-between"><button type="button" class="btn danger" id="btnSair">Sair do app</button><button class="btn pri">Trocar senha</button></div></form>`, r=>{
-    r.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{ S.papel=b.dataset.role; store.set("papel",S.papel); closeModal(); rerender(); });
+    r.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{ S.papel=b.dataset.role; store.set("papel",S.papel); closeModal(); route(); });
     $("#btnSair").onclick=async()=>{ try{ await sb.auth.signOut(); }catch(e){} location.hash=""; location.reload(); };
     $("#fSenha").onsubmit=async e=>{ e.preventDefault(); const a=$("#nsA").value, b=$("#nsB").value; if(a!==b){ toast("As duas senhas não são iguais."); return; }
       const {error}=await sb.auth.updateUser({password:a}); if(error){ toast(/different|same/i.test(error.message)?"A nova senha precisa ser diferente da atual.":"Não foi possível trocar a senha agora."); return; } closeModal(); toast("Senha trocada."); };
@@ -1200,6 +1261,7 @@ document.addEventListener("click",e=>{
   const act=a.dataset.act;
   if(act==="go"){ if(a.dataset.f) S.ui.solFiltro=a.dataset.f; location.hash=a.dataset.v; return; }
   if(act==="nova-sol") return novaSol();
+  if(act==="nova-mat") return novaMat();
   if(act==="importar") return importarArquivo();
   if(act==="importar-nf") return importarNF();
   if(act==="papel") return meuAcesso();
