@@ -1,0 +1,34 @@
+name: Manter banco ativo
+# O Supabase gratis pausa o banco depois de ~7 dias sem uso e o site para de entrar.
+# Este robo consulta o banco a cada 2 dias para ele nunca ficar parado.
+on:
+  schedule:
+    - cron: "17 12 */2 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              "https://ellvaihvulhqvfhvonmy.supabase.co/rest/v1/docs?select=id&limit=1" \
+              -H "apikey: sb_publishable_lCFyEnf7EC9loQjlwAW0vA__eyXjATl")
+            echo "resposta: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 60
+          done
+          echo "::error::O banco nao respondeu. Pode estar pausado: entre no Supabase e clique em Restore."
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Manter o robo ligado (GitHub desliga agendamentos de repositorio parado ha 60 dias)
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 45*86400 )) ]; then
+            date -u +%FT%TZ > .ultimo-ping
+            git config user.name "robo-estoque"; git config user.email "robo-estoque@users.noreply.github.com"
+            git add .ultimo-ping && git commit -m "Manter agendamento ativo" && git push
+          fi

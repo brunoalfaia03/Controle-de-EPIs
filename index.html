@@ -338,8 +338,8 @@ function computeStock(){
   S.sols.forEach(s=>{
     const st=solStatus(s);
     (s.kit||[]).forEach(l=>{ const r=get(l.item,l.tam), q=Number(l.qtd)||0;
-      if(s.entrega){ r[l.cond==="Seminovo"?"s":"n"]-=q; r.usado=true; }
-      if(s.devolucao){ r.h+=Number(l.qtdDev)||0; }
+      if(s.entrega && !s.cancelada){ r[l.cond==="Seminovo"?"s":"n"]-=q; r.usado=true; }
+      if(s.devolucao && !s.cancelada){ r.h+=Number(l.qtdDev)||0; }
       if(st==="Aguardando entrega"||st==="Aguardando liberação"){ r.res+=q; r.usado=true; }
     });
   });
@@ -400,6 +400,7 @@ function eventosES(){
     const tipo=m.tipo==="Higienização concluída"?"Interno":t>0?"Entrada":"Saída";
     ev.push({data:m.data,tipo,mov:m.tipo,item:m.item,tam:m.tam,cond:m.tipo==="Higienização concluída"?"Em hig. → Seminovo":m.cond,ent:tipo==="Entrada"?q:0,sai:tipo==="Saída"?q:0,ref:[m.doc,m.pedido&&"pedido "+m.pedido,m.obs].filter(Boolean).join(" · "),por:m.porId,valor:q*(m.cond==="Novo"?custo(m.item):0)}); });
   S.sols.forEach(s=>{
+    if(s.cancelada) return;
     if(s.entrega) (s.kit||[]).forEach(l=>ev.push({data:s.entrega.data,tipo:"Saída",mov:s.tipo==="material"?"Entrega de material (pedido)":"Entrega de kit (admissão)",item:l.item,tam:l.tam,cond:l.cond||"Novo",ent:0,sai:Number(l.qtd)||0,ref:`${s.colaborador} · ${s.empresa} · ${s.num}`,por:s.entrega.porId,valor:(l.cond==="Seminovo"?0:custo(l.item))*(Number(l.qtd)||0)}));
     if(s.devolucao) (s.kit||[]).forEach(l=>{ const q=Number(l.qtdDev)||0; if(q) ev.push({data:s.devolucao.data,tipo:"Entrada",mov:"Devolução (desligamento)",item:l.item,tam:l.tam,cond:"Em higienização",ent:q,sai:0,ref:`${s.colaborador} · ${s.empresa} · ${s.num}`,por:s.devolucao.porId,valor:0}); });
   });
@@ -636,7 +637,7 @@ function analisarLinhas(rows){
     const ei=emp?empresaInfo(emp):null; const tomador=!!(ei&&ei.resp==="Tomador");
     const funcRaw=String(g("func")).trim(); const func=achaFuncao(emp,funcRaw);
     let tc=String(g("tc")).trim().toUpperCase().replace(/\.0$/,""), tr=String(g("tr")).trim().toUpperCase();
-    if(tc && !SIZES["Calçado"].includes(tc)){ avisos.push(`Calçado “${tc}” fora da numeração 34-46`); tc=""; }
+    if(tc && !SIZES["Calçado"].includes(tc)){ avisos.push(`Calçado “${tc}” fora da numeração 33-46`); tc=""; }
     if(tr && !SIZES["Roupa"].includes(tr)){ const t2=tr.replace("EXG","XG").replace("XGG","XXG").replace("EG","XG"); if(SIZES["Roupa"].includes(t2)) tr=t2; else { avisos.push(`Roupa “${tr}” não reconhecido`); tr=""; } }
     const manual=(emp&&func&&!tomador)?montarKit(emp,func,tc,tr).kit:[];
     let kit=[];
@@ -811,10 +812,20 @@ function formLiberar(s,negar){
   $("#actBox").innerHTML=`<form id="fLib" class="card" style="display:grid;gap:12px"><h3><span class="role sesmt">SESMT</span> ${negar?"Não liberar":"Liberar saída"}</h3>
   ${negar?`<label class="f"><span>Motivo (a Admissão vai ver)</span><input id="lMot" required></label>`:`<p class="muted" style="margin:0">Depois de liberado, o estoque separa e registra a entrega. Os itens já ficam reservados.</p><label class="f"><span>Observação (opcional)</span><input id="lMot"></label>`}
   <div class="row" style="justify-content:flex-end"><button class="btn ${negar?"danger":"pri"}">${negar?"Confirmar: não liberar":"Liberar"}</button></div></form>`;
-  $("#fLib").onsubmit=async e=>{ e.preventDefault(); try{ await S.db.collection("solicitacoes").doc(s._id).update({liberacao:{data:today(),porId:S.me.id,negada:!!negar,motivo:$("#lMot").value.trim()}}); closeModal(); toast(negar?s.num+" não liberada.":s.num+" liberada. Já pode ser entregue."); }catch(err){ failWrite(err); } };
+  $("#fLib").onsubmit=async e=>{ e.preventDefault(); const sol=travar(e.target); try{ if(!await conferirStatus(s,"Aguardando liberação")) return; await S.db.collection("solicitacoes").doc(s._id).update({liberacao:{data:today(),porId:S.me.id,negada:!!negar,motivo:$("#lMot").value.trim()}}); closeModal(); toast(negar?s.num+" não liberada.":s.num+" liberada. Já pode ser entregue."); }catch(err){ failWrite(err); sol(); } };
   $("#actBox").scrollIntoView({block:"nearest"});
 }
-function failWrite(err){ console.error(err); if(err&&err.code==="permission"){ toast("Seu usuário não tem permissão para isso. Fale com o gestor."); return; } if(err && err.code==="invalid_argument" ){ S.readonly=true; toast("Não foi possível gravar: seu acesso é só de leitura."); renderView(); } else if(err&&err.code==="quota_exceeded") toast("O banco chegou ao limite de registros. Avise o Bruno."); else toast("Não foi possível gravar agora. Tente de novo em instantes."); }
+async function conferirStatus(s,esperado){
+  const ex=await S.db.collection("solicitacoes").doc(s._id).get();
+  const atual=ex.exists?{...ex.data(),_id:s._id}:null;
+  const st=atual?solStatus(atual):"Apagada";
+  const lista=Array.isArray(esperado)?esperado:[esperado];
+  if(!lista.includes(st)){ closeModal(); toast(`${s.num} já mudou para “${st}” (outra pessoa mexeu antes). Nada foi gravado.`); if(S.db.reloadAll) S.db.reloadAll(); return null; }
+  return atual;
+}
+function travar(form){ const b=form&&form.querySelector("button:not([type=button]),button.pri,button.danger"); if(b){ b.disabled=true; } return ()=>{ if(b) b.disabled=false; }; }
+const REGRAS={so_sesmt_libera:"Só o SESMT (ou o gestor) pode liberar ou negar.",ja_liberada:"Esta solicitação já foi liberada ou negada.",sem_liberacao:"Ainda não foi liberada pelo SESMT. Nada pode sair antes disso.",ja_entregue:"Esta solicitação já foi entregue.",admissao_nao_entrega:"A Admissão não registra entrega. Quem entrega é o estoque.",cancelada:"Esta solicitação está cancelada.",ja_devolvido:"A devolução já foi registrada.",sem_desligamento:"Só dá para receber a devolução depois de informar o desligamento.",insercao_invalida:"Solicitação nova não pode vir já liberada ou entregue.",sem_acesso:"Seu acesso está desativado. Fale com o gestor."};
+function failWrite(err){ console.error(err); const rg=String(err&&err.message||"").match(/regra:(\w+)/); if(rg){ toast(REGRAS[rg[1]]||"O sistema bloqueou esta ação para evitar um erro."); if(S.db&&S.db.reloadAll) S.db.reloadAll(); return; } if(err&&err.code==="permission"){ toast("Seu usuário não tem permissão para isso. Fale com o gestor."); return; } if(err && err.code==="invalid_argument" ){ S.readonly=true; toast("Não foi possível gravar: seu acesso é só de leitura."); renderView(); } else if(err&&err.code==="quota_exceeded") toast("O banco chegou ao limite de registros. Avise o Bruno."); else toast("Não foi possível gravar agora. Tente de novo em instantes."); }
 
 function verSol(id){
   const s=S.sols.find(x=>x._id===id); if(!s) return;
@@ -859,7 +870,7 @@ function formEntrega(s){
       const falta=kit.filter(l=>{ const r=stockCache.find(x=>x.sku===sku(l.item,l.tam))||{n:0,s:0}; return (l.cond==="Seminovo"?r.s:r.n)<l.qtd; });
       if(falta.length){ toast("Sem saldo para: "+falta.map(l=>l.item+" "+l.tam).join(", ")+". Dê entrada ou troque a condição."); return; }
       $("#eSave").disabled=true;
-      try{ await S.db.collection("solicitacoes").doc(s._id).update({kit:kit.map(l=>({item:l.item,tam:l.tam,qtd:l.qtd,cond:l.cond})),entrega:{data:$("#eData").value,porId:S.me.id,ficha:$("#eFicha").checked}}); closeModal(); toast("Entrega registrada. Estoque baixado."); }
+      try{ if(!await conferirStatus(s,"Aguardando entrega")) return; await S.db.collection("solicitacoes").doc(s._id).update({kit:kit.map(l=>({item:l.item,tam:l.tam,qtd:l.qtd,cond:l.cond})),entrega:{data:$("#eData").value,porId:S.me.id,ficha:$("#eFicha").checked}}); closeModal(); toast("Entrega registrada. Estoque baixado."); }
       catch(err){ failWrite(err); $("#eSave").disabled=false; }
     };
     $("#actBox").scrollIntoView({block:"nearest"});
@@ -871,7 +882,7 @@ function formDeslig(s){
   <label class="f"><span>Data do desligamento</span><input type="date" id="dData" value="${today()}" required></label>
   <p class="muted" style="margin:0">Oriente o colaborador a devolver o kit no almoxarifado. O estoquista recebe e as peças vão para higienização.</p>
   <div class="row" style="justify-content:flex-end"><button class="btn pri">Informar desligamento</button></div></form>`;
-  $("#fDes").onsubmit=async e=>{ e.preventDefault(); try{ await S.db.collection("solicitacoes").doc(s._id).update({desligamento:{data:$("#dData").value,porId:S.me.id}}); closeModal(); toast("Desligamento informado. O estoquista vai receber o kit."); }catch(err){ failWrite(err); } };
+  $("#fDes").onsubmit=async e=>{ e.preventDefault(); const sol=travar(e.target); try{ if(!await conferirStatus(s,"Em uso")) return; await S.db.collection("solicitacoes").doc(s._id).update({desligamento:{data:$("#dData").value,porId:S.me.id}}); closeModal(); toast("Desligamento informado. O estoquista vai receber o kit."); }catch(err){ failWrite(err); sol(); } };
 }
 function formDev(s){
   $("#actBox").innerHTML=`<form id="fDev" class="card" style="display:grid;gap:12px"><h3><span class="role est">Estoquista</span> Devolução do kit</h3>
@@ -882,12 +893,13 @@ function formDev(s){
   $("#fDev").onsubmit=async e=>{ e.preventDefault();
     const kit=s.kit.map((l,i)=>({...l,qtdDev:Math.min(l.qtd,Math.max(0,+document.querySelector(`[data-dq="${i}"]`).value||0))}));
     const tot=kit.reduce((a,l)=>a+l.qtdDev,0), ent=kit.reduce((a,l)=>a+l.qtd,0);
-    try{ await S.db.collection("solicitacoes").doc(s._id).update({kit,devolucao:{data:$("#vData").value,porId:S.me.id,tipo:tot===0?"Não devolveu":tot<ent?"Parcial":"Kit completo"}}); closeModal(); toast(tot+" peça(s) foram para higienização."); }catch(err){ failWrite(err); }
+    const sol=travar(e.target);
+    try{ if(!await conferirStatus(s,"Aguardando devolução")) return; await S.db.collection("solicitacoes").doc(s._id).update({kit,devolucao:{data:$("#vData").value,porId:S.me.id,tipo:tot===0?"Não devolveu":tot<ent?"Parcial":"Kit completo"}}); closeModal(); toast(tot+" peça(s) foram para higienização."); }catch(err){ failWrite(err); sol(); }
   };
 }
 function formCancel(s){
   $("#actBox").innerHTML=`<div class="card" style="display:grid;gap:10px"><b>Cancelar ${esc(s.num)}?</b><p class="muted" style="margin:0">A reserva do kit é liberada. A ficha continua no histórico como cancelada.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Voltar</button><button class="btn danger" id="cOk">Cancelar solicitação</button></div></div>`;
-  $("#cOk").onclick=async()=>{ try{ await S.db.collection("solicitacoes").doc(s._id).update({cancelada:{em:today(),porId:S.me.id}}); closeModal(); toast(s.num+" cancelada."); }catch(err){ failWrite(err); } };
+  $("#cOk").onclick=async()=>{ $("#cOk").disabled=true; try{ if(!await conferirStatus(s,["Aguardando liberação","Aguardando entrega"])) return; await S.db.collection("solicitacoes").doc(s._id).update({cancelada:{em:today(),porId:S.me.id}}); closeModal(); toast(s.num+" cancelada."); }catch(err){ failWrite(err); if($("#cOk")) $("#cOk").disabled=false; } };
 }
 async function baixarFicha(s){
   const linhas=s.kit.map(l=>`<tr><td>${esc(fmtD(s.entrega.data))}</td><td>${esc(l.item)}</td><td>${esc(itemInfo(l.item).ca||"")}</td><td>${esc(l.tam)}</td><td>${l.qtd}</td><td>${esc(l.cond||"")}</td><td style="width:160px"></td></tr>`).join("");
@@ -959,7 +971,11 @@ function formMov(tipo,pre={}){
       const d=movDelta({tipo,cond,qtd:q}); if(r.n+d.n<0||r.s+d.s<0||r.h+d.h<0){ toast("Quantidade maior que o saldo nessa condição."); return; }
       const ped=$("#mPed")?S.compras.find(x=>x._id===$("#mPed").value):null;
       if(tipo==="Entrada de compra" && $("#mPed") && !$("#mPed").value){ toast("Escolha o pedido ou “Sem pedido”."); return; }
+      if(ped && (ped.item!==it.value || String(ped.tam)!==String(tm.value))){ toast(`O pedido ${ped.pedido} é de ${ped.item} ${ped.tam}. Escolha a linha certa do pedido ou “Sem pedido”.`); return; }
+      if(!tm.value){ toast("Escolha o tamanho."); return; }
+      if(!(q>0)){ toast("Informe a quantidade."); return; }
       const doc={tipo,data:$("#mData").value,item:it.value,tam:tm.value,cond,qtd:q,pedido:ped?ped.pedido:"",doc:$("#mDoc")?(v=>v&&/^\d/.test(v)?"NF "+v:v)($("#mDoc").value.trim()):"",obs:$("#mObs").value.trim(),porId:S.me.id,criadoEm:new Date().toISOString()};
+      if(d.n+d.s<0 && (r.n+r.s+d.n+d.s)<(r.res||0) && !$("#fMov").dataset.ok){ $("#fMov").dataset.ok="1"; toast(`Atenção: ${r.res} peça(s) desse tamanho estão reservadas para kits. Clique em Lançar de novo para confirmar.`); return; }
       $("#mSave").disabled=true;
       try{ await S.db.collection("movimentacoes").add(doc); closeModal(); toast("Lançado: "+tipo+" · "+doc.item+" "+doc.tam+" ("+q+")."); }catch(err){ failWrite(err); $("#mSave").disabled=false; }
     };
@@ -1001,8 +1017,10 @@ function formCompra(k,itemNome){
     $("#fCom").onsubmit=async e=>{ e.preventDefault();
       const linhas=[...document.querySelectorAll("[data-cs]")].map(i=>({tam:i.dataset.cs,qtd:Number(i.value)||0})).filter(l=>l.qtd>0);
       if(!linhas.length){ toast("Informe a quantidade de pelo menos um tamanho."); return; }
+      const pedN=$("#cPed").value.trim(); const rep=linhas.filter(l=>S.compras.some(c=>!c.cancelada&&c.pedido===pedN&&c.item===it.value&&String(c.tam)===String(l.tam)));
+      if(rep.length){ toast(`O pedido ${pedN} já tem ${it.value} ${rep.map(l=>l.tam).join(", ")}. Use outro número ou cancele a linha antiga.`); return; }
       $("#cSave").disabled=true;
-      try{ for(const l of linhas){ await S.db.collection("compras").add({data:$("#cData").value,pedido:$("#cPed").value.trim(),fornecedor:$("#cForn").value.trim(),item:it.value,tam:l.tam,qtd:l.qtd,valor:Number($("#cVal").value)||0,previsao:$("#cPrev").value,obs:$("#cObs").value.trim(),porId:S.me.id,criadoEm:new Date().toISOString()}); }
+      try{ for(const l of linhas){ await S.db.collection("compras").doc(window.__slugId("ped",pedN,it.value,l.tam)).set({data:$("#cData").value,pedido:$("#cPed").value.trim(),fornecedor:$("#cForn").value.trim(),item:it.value,tam:l.tam,qtd:l.qtd,valor:Number($("#cVal").value)||0,previsao:$("#cPrev").value,obs:$("#cObs").value.trim(),porId:S.me.id,criadoEm:new Date().toISOString()}); }
         closeModal(); toast("Pedido lançado ("+linhas.length+" linha(s)). O item passa a “Compra a caminho”."); }catch(err){ failWrite(err); $("#cSave").disabled=false; }
     };
   });
@@ -1121,11 +1139,13 @@ async function gravarNF(){
   if(!nf.numero){ toast("Informe o número da nota."); return; }
   const g=[]; L.forEach(l=>{ const o=g.find(x=>x.item===l.item&&x.tam===l.tam); if(o){ o.vt+=l.qtd*l.vUnit; o.qtd+=l.qtd; } else g.push({item:l.item,tam:l.tam,qtd:l.qtd,vt:l.qtd*l.vUnit}); });
   g.forEach(x=>x.vUnit=x.qtd?Math.round(x.vt/x.qtd*100)/100:0);
+  if(nf.pedido!=="__novo" && !nf.entrada){ toast("Nada para lançar: com pedido já existente, marque “O material já chegou” para dar entrada."); return; }
   const novo=nf.pedido==="__novo"; const pedido=novo?"NF-"+nf.numero:nf.pedido; const docNF="NF "+nf.numero;
   const b=$("#nfGo"); b.disabled=true; b.textContent="Lançando…";
   try{
-    if(novo) for(const x of g) await S.db.collection("compras").add({data:nf.data||today(),pedido,fornecedor:nf.fornecedor,item:x.item,tam:x.tam,qtd:x.qtd,valor:x.vUnit,previsao:nf.data||today(),obs:docNF,porId:S.me.id,criadoEm:new Date().toISOString()});
-    if(nf.entrada) for(const x of g) await S.db.collection("movimentacoes").add({tipo:"Entrada de compra",data:nf.rec||today(),item:x.item,tam:x.tam,cond:"Novo",qtd:x.qtd,pedido,doc:docNF,obs:nf.fornecedor+(x.vUnit?`, ${fmtR(x.vUnit)}/un.`:""),porId:S.me.id,criadoEm:new Date().toISOString()});
+    const sid=(...a)=>window.__slugId(...a);
+    if(novo) for(const x of g) await S.db.collection("compras").doc(sid("nf",nf.numero,nf.fornecedor,x.item,x.tam)).set({data:nf.data||today(),pedido,fornecedor:nf.fornecedor,item:x.item,tam:x.tam,qtd:x.qtd,valor:x.vUnit,previsao:nf.data||today(),obs:docNF,porId:S.me.id,criadoEm:new Date().toISOString()});
+    if(nf.entrada) for(const x of g) await S.db.collection("movimentacoes").doc(sid("nfent",nf.numero,nf.fornecedor,pedido,x.item,x.tam)).set({tipo:"Entrada de compra",data:nf.rec||today(),item:x.item,tam:x.tam,cond:"Novo",qtd:x.qtd,pedido,doc:docNF,obs:nf.fornecedor+(x.vUnit?`, ${fmtR(x.vUnit)}/un.`:""),porId:S.me.id,criadoEm:new Date().toISOString()});
     if(nf.custo){ const custos={}; g.forEach(x=>{ if(x.vUnit) custos[x.item]=x.vUnit; }); if(Object.keys(custos).length && S.cat.itens.some(i=>custos[i.nome]!=null && Number(i.custo)!==custos[i.nome])) await S.db.doc("config/catalogo").update({itens:S.cat.itens.map(i=>custos[i.nome]!=null?{...i,custo:custos[i.nome]}:i)}); }
     S.nf=null; closeModal(); toast(`${docNF} lançada: ${g.length} item(ns)${nf.entrada?", estoque atualizado":", aguardando entrada"}.`);
   }catch(err){ failWrite(err); b.disabled=false; b.textContent="Tentar de novo"; }
@@ -1276,7 +1296,7 @@ document.addEventListener("click",e=>{
   if(act==="param") return formParam(a.dataset.sku);
   if(act==="mov") return formMov(a.dataset.tipo);
   if(act==="nova-compra") return formCompra(a.dataset.sku,a.dataset.item);
-  if(act==="cancel-compra"){ const id=a.dataset.id; S.db.collection("compras").doc(id).update({cancelada:{em:today(),porId:S.me.id}}).then(()=>toast("Linha de pedido cancelada."),failWrite); return; }
+  if(act==="cancel-compra"){ const id=a.dataset.id; if(a.dataset.ok!=="1"){ a.dataset.ok="1"; a.textContent="Confirmar?"; setTimeout(()=>{ a.dataset.ok=""; a.textContent="Cancelar"; },4000); return; } a.disabled=true; S.db.collection("compras").doc(id).update({cancelada:{em:today(),porId:S.me.id}}).then(()=>toast("Linha de pedido cancelada."),failWrite); return; }
   if(act==="kit-del"){ const i=+a.dataset.i; saveCat({kits:S.cat.kits.filter((_,k)=>k!==i)},"Item removido do kit."); return; }
   if(act==="item-ed") return formItemEd(+a.dataset.i);
   if(act==="eq-senha") return novaSenha(a.dataset.id);
@@ -1299,6 +1319,7 @@ async function carregarPerfis(){
 // ---------- conexão ----------
 let rT=null; function sched(){ clearTimeout(rT); rT=setTimeout(()=>{ rerender(); refreshNames(); },40); }
 function live(on,txt){ $("#live").classList.toggle("on",on); $("#liveTxt").textContent=txt; }
+const MSG_FORA="O servidor do estoque não respondeu. Se a sua internet está normal, o banco pode estar em manutenção ou pausado: avise o gestor (Bruno).";
 const SB_URL="https://ellvaihvulhqvfhvonmy.supabase.co", SB_KEY="sb_publishable_lCFyEnf7EC9loQjlwAW0vA__eyXjATl", DOM="@usuarios.estoque-fenix.app";
 let sb=null;
 function makeDb(){
@@ -1316,6 +1337,8 @@ function makeDb(){
     async update(patch){ const {data,error}=await sb.rpc("doc_merge",{p_coll:c,p_id:id,p_patch:patch}); E(error); if(cache[c]){ cache[c].set(id,data); emit(c); } },
     onSnapshot(cb,err){ subs.push({c,id,cb}); if(loaded[c]) cb(snapDoc(c,id)); else ensure(c,err); }
   }; }
+  const slugId=(...p)=>p.map(x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).join("_").slice(0,180);
+  window.__slugId=slugId;
   const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   return {
     doc(path){ const [c,id]=path.split("/"); return ref(c,id); },
@@ -1337,7 +1360,7 @@ $("#fLogin").onsubmit=async e=>{
   const email=usuario.includes("@")?usuario:usuario+DOM;
   const {data,error}=await sb.auth.signInWithPassword({email,password:$("#lgS").value});
   b.disabled=false;
-  if(error){ $("#lgErr").textContent=/invalid/i.test(error.message)?"Usuário ou senha incorretos.":/banned/i.test(error.message)?"Seu acesso está desativado. Fale com o gestor.":"Não foi possível entrar agora. Confira a internet."; return; }
+  if(error){ $("#lgErr").textContent=/invalid/i.test(error.message)?"Usuário ou senha incorretos.":/banned/i.test(error.message)?"Seu acesso está desativado. Fale com o gestor.":MSG_FORA; return; }
   store.set("ultimoUsuario",usuario.replace(DOM,"")); $("#lgS").value="";
   entrar(data.user);
 };
@@ -1345,7 +1368,7 @@ $("#fLogin").onsubmit=async e=>{
 let entrou=false;
 async function entrar(user){
   const {data:p,error}=await sb.from("perfis").select("user_id,nome,usuario,papel,ativo").eq("user_id",user.id).maybeSingle();
-  if(error){ return telaLogin("Não foi possível carregar seu acesso. Confira a internet."); }
+  if(error){ return telaLogin(MSG_FORA); }
   if(!p||!p.ativo){ await sb.auth.signOut(); return telaLogin("Seu acesso está desativado. Fale com o gestor."); }
   $("#login").hidden=true;
   if(entrou) return; entrou=true;
@@ -1358,7 +1381,7 @@ async function entrar(user){
   const db=S.db;
   const timer=setTimeout(()=>{ S.stale=true; live(false,"Sem resposta"); renderView(); },15000);
   const ok=()=>{ clearTimeout(timer); S.stale=false; };
-  const err=e=>{ console.error(e); live(false,"Conexão perdida"); toast("Não foi possível carregar os dados. Recarregue a página."); };
+  const err=e=>{ console.error(e); live(false,"Conexão perdida"); toast(MSG_FORA); };
   const coll=(name,key)=>db.collection(name).onSnapshot(snap=>{ S[key]=snap.docs.map(d=>({...d.data(),_id:d.id})); S.loaded[key]=true; ok(); sched(); },err);
   db.doc("config/catalogo").onSnapshot(d=>{ S.cat=d.exists?d.data():null; S.loaded.cat=true; ok(); sched(); },err);
   db.doc("config/alertas").onSnapshot(d=>{ S.alertCfg=d.exists?d.data():null; sched(); },err);
