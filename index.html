@@ -61,6 +61,14 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .who .role{background:#fff}
 .tabs a .badge{margin-left:6px}
 nav.bottom{display:none}
+.fluxo{background:#0c0a1d;color:#eef1f8;border-radius:16px;padding:20px 18px 24px;font-family:"Plus Jakarta Sans",var(--f-body),system-ui,sans-serif}
+.fluxo h3{color:#eef1f8;margin:34px 0 4px;font-size:1.2rem}
+.fluxo p,.fluxo figcaption{color:#9aa6c2;margin:0 0 10px;font-size:.9rem}
+.fluxo figure{margin:14px 0 0}
+.fluxo .scroll{overflow-x:auto;padding-bottom:6px}
+.fluxo svg{display:block;width:100%;height:auto;min-width:860px}
+.fluxo .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:.85rem;color:#9aa6c2}
+.fluxo .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
 @media (max-width:760px){
   .tabs{display:none}
   .brand small,.live span{display:none}
@@ -279,10 +287,11 @@ const VIEWS = [
   ["compras","Compras","M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1z"],
   ["es","Entradas e saídas","M3 17h4v4H3zm7-6h4v10h-4zm7-8h4v18h-4z"],
   ["historico","Histórico",""],
-  ["cadastros","Cadastros",""]
+  ["cadastros","Cadastros",""],
+  ["fluxo","Fluxo",""]
 ];
 const V_LANCAR = ["lancar","Lançar","M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"];
-const VIEWS_ROLE = {sol:["solicitacoes"], sesmt:["solicitacoes","estoque","es","movimentar","historico"], com:["compras","estoque","es"], est:["solicitacoes","movimentar","compras"]};
+const VIEWS_ROLE = {sol:["solicitacoes","fluxo"], sesmt:["solicitacoes","estoque","es","movimentar","historico","fluxo"], com:["compras","estoque","es","fluxo"], est:["solicitacoes","movimentar","compras","fluxo"]};
 const BOTTOM = ["painel","solicitacoes","estoque","es","compras"];
 const isGestor = () => !!(S.me.owner||S.me.canEdit);
 const viewsFor = () => (isGestor()&&(!S.papel||S.papel==="adm"))?VIEWS:[V_LANCAR,...(VIEWS_ROLE[S.papel]||VIEWS_ROLE.sol).map(k=>VIEWS.find(v=>v[0]===k))];
@@ -387,10 +396,144 @@ function renderView(){
   const allLoaded=S.loaded.cat&&S.loaded.sols&&S.loaded.movs&&S.loaded.compras;
   if(!S.db){ m.innerHTML=S.dbFailed?`<div class="card"><h3>Não foi possível abrir o banco de dados</h3><p class="muted">Confira a internet e recarregue a página. Se o problema continuar, avise o gestor.</p></div>`:`<div class="card"><p class="muted">Conectando ao banco de dados compartilhado…</p></div>`; return; }
   if(!S.cat){ m.innerHTML=`<div class="card"><h3>${allLoaded?"Cadastros ainda não carregados":"Carregando cadastros…"}</h3><p class="muted">${allLoaded?"A lista de itens, empresas e kits ainda não foi gravada neste app. Avise o gestor.":"Buscando itens, empresas e kits."}</p></div>`; return; }
-  const fn={lancar:vLancar,es:vES,painel:vPainel,solicitacoes:vSols,estoque:vEstoque,movimentar:vMov,compras:vCompras,historico:vHist,cadastros:vCad}[S.view]||vPainel;
+  const fn={fluxo:vFluxo,lancar:vLancar,es:vES,painel:vPainel,solicitacoes:vSols,estoque:vEstoque,movimentar:vMov,compras:vCompras,historico:vHist,cadastros:vCad}[S.view]||vPainel;
   const showAl=S.view==="compras"||(S.view==="lancar"&&["com","est","sesmt"].includes(S.papel));
   const html=fn(); const alh=showAl?alertaCard(S.papel==="sesmt"):""; m.innerHTML=(S.readonly?`<div class="banner">Você está só com acesso de leitura. Para lançar, peça ao gestor acesso de Colaborador neste app.</div>`:"")+(S.stale?`<div class="banner">Sem resposta do servidor há alguns segundos. Os números podem estar desatualizados.</div>`:"")+alh+html;
   bindView();
+  if(S.view==="fluxo"){ try{ desenharFluxo(); }catch(e){ console.error(e); } }
+}
+
+// ---------- FLUXO DAS ATIVIDADES (todos) ----------
+function vFluxo(){
+  return `<div class="pagehead"><div><h2>Fluxo das atividades</h2><p>Quem faz o quê no sistema e o caminho de cada solicitação, do pedido até a entrega, a devolução e a reposição.</p></div></div>
+  <div class="fluxo">
+    <ul class="legend" id="leg"></ul>
+    <figure><div class="scroll"><svg id="mapa" role="img" aria-label="O sistema se divide em cinco perfis, e cada perfil se liga às suas atividades"></svg></div>
+    <figcaption>Perfis e atividades. Admissão pede, SESMT libera, Estoquista entrega e recebe, Compras repõe, Gestor geral administra.</figcaption></figure>
+    <h3>Caminho de uma solicitação</h3>
+    <p>Os status que o pedido percorre no sistema, e quem move cada etapa.</p>
+    <figure><div class="scroll"><svg id="ciclo" role="img" aria-label="Solicitação passa por liberação do SESMT e entrega do estoquista; desligamento gera devolução e higienização; estoque baixo gera pedido de compra e entrada por nota fiscal"></svg></div>
+    <figcaption>A solicitação já reserva o material enquanto aguarda liberação. Kit devolvido no desligamento volta ao estoque como seminovo depois da higienização.</figcaption></figure>
+  </div>`;
+}
+function desenharFluxo(){
+
+const NS="http://www.w3.org/2000/svg";
+const I={
+ adm:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6",
+ sesmt:"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
+ com:"M6 6h15l-1.5 9h-12zM6 6 5 3H2M8 20a1 1 0 1 0 2 0 1 1 0 1 0-2 0M17 20a1 1 0 1 0 2 0 1 1 0 1 0-2 0",
+ est:"M21 16V8l-9-5-9 5v8l9 5 9-5zM3.3 7.6 12 12.5l8.7-4.9M12 21.5v-9",
+ ges:"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+ doc:"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5",
+ up:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12",
+ out:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+ chk:"M20 6 9 17l-5-5",
+ x:"M18 6 6 18M6 6l12 12",
+ chart:"M3 3v18h18M7 16v-4M12 16V8M17 16v-6",
+ swap:"M7 16V4M3 8l4-4 4 4M17 8v12M21 16l-4 4-4-4",
+ hist:"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2",
+ alert:"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
+ list:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+ truck:"M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 18.5a2 2 0 1 0 0 .1M18.5 18.5a2 2 0 1 0 0 .1",
+ drop:"M12 2.7l5.7 5.6a8 8 0 1 1-11.4 0z",
+ back:"M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4",
+ key:"M15.5 7.5 19 4M21 2l-2 2M11.4 11.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zM15.5 7.5l3 3L22 7l-3-3",
+ user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+};
+const C={adm:"#6aa8ff",sesmt:"#ffd166",com:"#f08a5d",est:"#4cc9a0",ges:"#b49cff"};
+const ROLES=[
+ {k:"adm",t:"Admissão",s:"faz as solicitações",a:[
+  ["doc","Kit de admissão","pelo manual da empresa e função"],
+  ["list","Pedido de material","EPI avulso ou expediente (PED)"],
+  ["up","Importar admissões","planilha .xlsx ou .csv"],
+  ["out","Desligamento","pede a devolução do kit"]]},
+ {k:"sesmt",t:"SESMT",s:"libera as saídas",a:[
+  ["chk","Liberar saída","solicitações aguardando liberação"],
+  ["x","Não liberar","nega com motivo, solta a reserva"],
+  ["chart","Estoque e entradas/saídas","acompanha EPI e expediente"],
+  ["hist","Movimentar e histórico","ajustes e consulta"]]},
+ {k:"est",t:"Estoquista",s:"separa e entrega",a:[
+  ["est","Separar e entregar","kits e materiais liberados"],
+  ["back","Receber devolução","kit do desligamento"],
+  ["drop","Concluir higienização","peça vira seminovo"],
+  ["swap","Movimentar","entrada de compra, troca, perda"]]},
+ {k:"com",t:"Compras",s:"repõe o estoque",a:[
+  ["alert","Itens para comprar","abaixo do ponto de reposição"],
+  ["list","Lançar pedido","uma linha por tamanho"],
+  ["doc","Entrada pela NF","XML ou digitada à mão"],
+  ["truck","Saída com nota fiscal","fornecedor, conserto, transferência"]]},
+ {k:"ges",t:"Gestor geral",s:"acesso a tudo",a:[
+  ["chart","Painel","EPI e fardamento"],
+  ["list","Cadastros","catálogo, kits, alertas"],
+  ["key","Acessos da equipe","cria login, senha, desativa"]]}
+];
+
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+function defs(svg){
+ const d=el("defs",{},svg);
+ const g=el("linearGradient",{id:"gr"+svg.id,x1:0,y1:0,x2:0,y2:1},d);
+ el("stop",{offset:0,"stop-color":"#e2559a"},g);el("stop",{offset:1,"stop-color":"#5bb8f0"},g);
+ const m=el("marker",{id:"ar"+svg.id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},d);
+ el("path",{d:"M0 1 9 5 0 9",fill:"none",stroke:"#6f8db8","stroke-width":1.6},m);
+}
+function curve(svg,x1,y1,x2,y2,o={}){
+ const xm=(x1+x2)/2;
+ el("path",{d:`M${x1} ${y1}C${xm} ${y1} ${xm} ${y2} ${x2} ${y2}`,fill:"none",stroke:o.c||"#56739f","stroke-width":2,"stroke-linecap":"round",...(o.arrow?{"marker-end":`url(#ar${svg.id})`}:{}),...(o.dash?{"stroke-dasharray":"5 6"}:{})},svg);
+ if(o.label){const t=el("text",{x:xm,y:(y1+y2)/2-8,"text-anchor":"middle",fill:"#9aa6c2","font-size":12.5},svg);t.textContent=o.label}
+}
+function node(svg,x,y,w,h,{icon,t,s,col,hub,big}){
+ el("rect",{x,y,width:w,height:h,rx:16,fill:"#15132c",stroke:col?col+"88":"#3c4f73","stroke-width":1.6},svg);
+ const cy=y+h/2;
+ if(hub){
+  el("path",{d:`M${x+26} ${cy-18}h22l-14 12h14l-22 24h-0l8-14h-8z`,fill:`url(#gr${svg.id})`},svg);
+ }else{
+  el("path",{d:I[icon],transform:`translate(${x+18} ${cy-13}) scale(${26/24})`,fill:"none",stroke:col||"#9cc7f0","stroke-width":1.9,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+ }
+ const tx=x+(hub?64:58);
+ const a=el("text",{x:tx,y:s?cy-3:cy+6,fill:"#eef1f8","font-size":big?21:17,"font-weight":700},svg);a.textContent=t;
+ if(s){const b=el("text",{x:tx,y:cy+17,fill:"#9aa6c2","font-size":13.5},svg);b.textContent=s}
+}
+
+/* Mapa de perfis */
+{
+ const svg=document.getElementById("mapa");defs(svg);
+ const LH=60,GAP=12,GG=30,X0=20,HW=250,RX=360,RW=240,AX=700,AW=320,W=AX+AW+20;
+ let y=20;const pos=[];
+ ROLES.forEach(r=>{const top=y;r.a.forEach(()=>{y+=LH+GAP});const bot=y-GAP;pos.push({top,mid:(top+bot)/2});y+=GG});
+ const H=y-GG+20;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const hy=H/2;
+ ROLES.forEach((r,i)=>{
+  curve(svg,X0+HW,hy,RX,pos[i].mid,{c:C[r.k]+"99"});
+  r.a.forEach((a,j)=>curve(svg,RX+RW,pos[i].mid,AX,pos[i].top+j*(LH+GAP)+LH/2,{c:C[r.k]+"66"}));
+ });
+ node(svg,X0,hy-40,HW,80,{hub:1,t:"Estoque EPI",s:"Alfaia · site com login",big:1});
+ ROLES.forEach((r,i)=>{
+  node(svg,RX,pos[i].mid-36,RW,72,{icon:r.k,t:r.t,s:r.s,col:C[r.k],big:1});
+  r.a.forEach((a,j)=>node(svg,AX,pos[i].top+j*(LH+GAP),AW,LH,{icon:a[0],t:a[1],s:a[2],col:C[r.k]}));
+ });
+}
+
+/* Ciclo da solicitação */
+{
+ const svg=document.getElementById("ciclo");defs(svg);
+ const W=1450,NW=270,NH=68,XS=[20,400,780,1160];
+ const R=[
+  {y:30,n:[["adm","Solicitação","kit ou material","adm"],["sesmt","Aguardando liberação","material já reservado","sesmt"],["est","Aguardando entrega","separar no estoque","est"],["user","Entregue","com o colaborador","est"]],l:["envia","SESMT libera","entrega"]},
+  {y:220,n:[["out","Desligamento","Admissão registra","adm"],["back","Aguardando devolução","estoquista recebe","est"],["drop","Em higienização","peças em lavagem","est"],["est","Seminovo","volta ao estoque","est"]],l:["pede o kit","kit devolvido","higienizado"]},
+  {y:350,n:[["alert","Ponto de compra","saldo baixo no estoque","com"],["list","Pedido lançado","pedido em aberto","com"],["doc","Entrada pela NF","XML ou à mão","com"],["est","Disponível","novo no estoque","est"]],l:["Compras pede","chegou","entrada"]}
+ ];
+ svg.setAttribute("viewBox",`0 0 ${W} 450`);
+ R.forEach(r=>r.n.forEach((n,i)=>{if(i<3)curve(svg,XS[i]+NW,r.y+NH/2,XS[i+1],r.y+NH/2,{c:C[r.n[i+1][3]]+"aa",arrow:1,label:r.l[i]})}));
+ const neg={x:XS[2],y:125};
+ curve(svg,XS[1]+NW,R[0].y+NH/2,neg.x,neg.y+NH/2,{c:"#e46a6a99",arrow:1,dash:1,label:"não libera"});
+ R.forEach(r=>r.n.forEach((n,i)=>node(svg,XS[i],r.y,NW,NH,{icon:n[0],t:n[1],s:n[2],col:C[n[3]]})));
+ node(svg,neg.x,neg.y,NW,NH,{icon:"x",t:"Negada",s:"motivo registrado",col:"#e46a6a"});
+}
+
+/* Legenda */
+document.getElementById("leg").innerHTML=ROLES.map(r=>`<li><i style="background:${C[r.k]}"></i>${r.t}</li>`).join("");
+
 }
 
 // ---------- ENTRADAS E SAÍDAS (gestor) ----------
@@ -444,7 +587,7 @@ function vLancar(){
     return `<button class="card clickable" style="text-align:left;cursor:pointer;display:grid;gap:4px" ${attr}><h3>${esc(t)}</h3><span class="muted">${esc(d)}</span></button>`; };
   const pend=k==="est"?S.sols.filter(s=>solStatus(s)==="Aguardando entrega"||solStatus(s)==="Aguardando devolução"):k==="sesmt"?S.sols.filter(s=>solStatus(s)==="Aguardando liberação"):k==="sol"?S.sols.filter(s=>s.solicitanteId===S.me.id&&["Aguardando liberação","Não liberada","Aguardando entrega","Em uso","Aguardando devolução"].includes(solStatus(s))).slice(0,8):[];
   const minhas=[...S.movs.filter(m=>m.porId===S.me.id)].sort((a,b)=>(b.criadoEm||"").localeCompare(a.criadoEm||"")).slice(0,5);
-  return `<div class="pagehead"><div><h2>Lançar</h2><p>${k?`Você está como <b class="role ${k}">${esc(ROLES[k].nome)}</b>. Escolha o que vai registrar.`:"Escolha seu papel no botão do canto superior para ver seus lançamentos."}</p></div></div>
+  return `<div class="pagehead"><div><h2>Lançar</h2><p>${k?`Você está como <b class="role ${k}">${esc(ROLES[k].nome)}</b>. Escolha o que vai registrar.`:"Escolha seu papel no botão do canto superior para ver seus lançamentos."}</p></div><a class="btn" href="#fluxo">Ver o fluxo</a></div>
   ${k?`<div class="grid2">${A[k].map(card).join("")}</div>`:`<button class="btn pri" data-act="papel">Escolher meu papel</button>`}
   ${k==="est"||k==="sol"||k==="sesmt"?`<div class="card"><h3>${k==="est"?"Esperando você":k==="sesmt"?"Esperando sua liberação":"Suas solicitações em andamento"}</h3><div class="list">${pend.map(solRow).join("")||`<div class="empty">Nada pendente.</div>`}</div></div>`:""}
   ${k==="com"?(()=>{ const c=stockCache.filter(r=>r.sit==="Comprar"||r.sit==="Falta p/ kits"); return `<div class="card"><h3>Itens para comprar <span class="pill ${c.length?"bad":"ok"}">${c.length}</span></h3><div class="list">${c.slice(0,8).map(r=>`<div class="item clickable" data-act="nova-compra" data-sku="${esc(r.sku)}"><div class="t"><b>${esc(r.item)} · ${esc(r.tam)}</b></div><span class="pill bad">Comprar ${r.sug}</span></div>`).join("")||`<div class="empty">Nada para comprar agora.</div>`}</div></div>`; })():""}
@@ -1225,6 +1368,7 @@ function meuAcesso(){
   const g=isGestor();
   modal(`<header><div><h3>${esc(S.me.name)}</h3><p>Usuário <span class="mono">${esc(S.me.usuario)}</span> · <span class="role ${esc(S.me.papelReal)}">${esc(ROLES[S.me.papelReal]?.nome||"")}</span></p></div><button class="x" data-close aria-label="Fechar">×</button></header>
   ${g?`<div><p class="muted" style="margin:0 0 6px">Ver o app como (só muda a sua tela):</p><div class="list">${Object.entries(ROLES).map(([k,v])=>`<button class="item clickable" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;width:100%" data-role="${k}"><div class="t"><b><span class="role ${k}">${v.nome}</span></b><small>${v.desc}</small></div>${roleKey()===k?`<span class="pill ok">atual</span>`:""}</button>`).join("")}</div></div>`:""}
+  <a class="btn" href="#fluxo" data-close style="justify-self:start">Ver o fluxo das atividades</a>
   <form id="fSenha" class="form"><h3 class="full">Trocar minha senha</h3><label class="f"><span>Nova senha (mínimo 6)</span><input id="nsA" type="password" minlength="6" required autocomplete="new-password"></label><label class="f"><span>Repita a nova senha</span><input id="nsB" type="password" minlength="6" required autocomplete="new-password"></label><div class="full row" style="justify-content:space-between"><button type="button" class="btn danger" id="btnSair">Sair do app</button><button class="btn pri">Trocar senha</button></div></form>`, r=>{
     r.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{ S.papel=b.dataset.role; store.set("papel",S.papel); closeModal(); route(); });
     $("#btnSair").onclick=async()=>{ try{ await sb.auth.signOut(); }catch(e){} location.hash=""; location.reload(); };
